@@ -16,7 +16,7 @@ def page(title, body, depth=0, desc=""):
     return f"""<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{E(title)}</title><meta name="description" content="{E(desc)}">
-{FONTS}<link rel="stylesheet" href="{pre}assets/site.css?v={VER}">
+{FONTS}<link rel="stylesheet" href="{pre}assets/site.css?v={VER}"><script>if(top!==self)document.documentElement.className+=" in-app"</script>
 </head><body>
 <header class="top"><div class="bar"><a class="hub" href="https://wanan99999.github.io/strategy-hub/" title="返回策略汇总">← 策略汇总</a><a class="brand" href="{pre}index.html">理论研究</a>
 <nav><a href="{pre}index.html#index">指数与大盘</a><a href="{pre}index.html#stock">个股规律</a><a href="{pre}index.html#sector">行业与板块</a></nav></div></header>
