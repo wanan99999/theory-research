@@ -232,11 +232,12 @@ page = f"""<!doctype html>
 <meta name="description" content="按公告发布时点（盘前/盘中/盘后）区分，检验央行逆回购消息后上证50、沪深300、沪指、创业板指、科创50 是否更容易大跌。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&family=Noto+Sans+SC:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="../assets/site.css?v=3"><script>if(top!==self)document.documentElement.className+=" in-app"</script>
+<link rel="stylesheet" href="../assets/site.css?v=4"><script>if(top!==self)document.documentElement.className+=" in-app"</script>
 <style>.hero .eyebrow{{letter-spacing:.08em}} svg#chDec{{margin-bottom:28px}} svg.ch{{min-width:620px}} details summary{{color:var(--ink-2)}}</style>
 </head><body>
 <header class="top"><div class="bar"><a class="hub" href="https://wanan99999.github.io/strategy-hub/" title="返回策略汇总">← 策略汇总</a><a class="brand" href="../index.html">理论研究</a><nav><a href="../index.html">全部研究</a></nav></div></header>
-<main class="wrap">{body}</main>
+<main class="wrap"><nav class="crumb"><a class="back" href="../index.html#index" data-back>返回</a></nav>{body}</main>
+<script>document.querySelectorAll("[data-back]").forEach(function (a) {{ a.addEventListener("click", function (e) {{ try {{ if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) {{ e.preventDefault(); history.back(); }} }} catch (err) {{}} }}); }});</script>
 <footer class="foot"><div class="wrap-f">数据截至 {R['meta']['asof']} · 仅供研究参考，不构成投资建议</div></footer>
 <script>{js}</script>
 </body></html>"""

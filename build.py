@@ -11,7 +11,15 @@ FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
          '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&family=Noto+Sans+SC:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">')
 
 
-def page(title, body, depth=0, desc=""):
+BACKJS = """<script>
+/* 返回键：从本站页面进来就回到上一页（保留滚动位置），直接打开时跳到 href */
+document.querySelectorAll("[data-back]").forEach(function (a) { a.addEventListener("click", function (e) {
+  try { if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) { e.preventDefault(); history.back(); } } catch (err) {}
+}); });
+</script>"""
+
+
+def page(title, body, depth=0, desc="", back=None):
     pre = "../" * depth
     return f"""<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -20,7 +28,8 @@ def page(title, body, depth=0, desc=""):
 </head><body>
 <header class="top"><div class="bar"><a class="hub" href="https://wanan99999.github.io/strategy-hub/" title="返回策略汇总">← 策略汇总</a><a class="brand" href="{pre}index.html">理论研究</a>
 <nav><a href="{pre}index.html#index">指数与大盘</a><a href="{pre}index.html#stock">个股规律</a><a href="{pre}index.html#sector">行业与板块</a></nav></div></header>
-<main class="wrap">{body}</main>
+<main class="wrap">{f'<nav class="crumb"><a class="back" href="{back}" data-back>返回</a></nav>' if back else ""}{body}</main>
+{BACKJS if back else ""}
 <footer class="foot"><div class="wrap-f">理论研究 · 用数据检验市场说法 · 仅供研究参考，不构成投资建议</div></footer>
 </body></html>"""
 
@@ -65,18 +74,17 @@ def summary_page(st, files):
 {f'<section><div class="sec-head"><div class="no">02</div><h2>口径</h2></div><ul class="findings">{mth}</ul></section>' if mth else ''}
 {f'<section><div class="sec-head"><div class="no">03</div><h2>完整报告与数据</h2></div><ul class="findings">{fl}</ul></section>' if fl else ''}
 """
-    return page(st["title"] + " · 理论研究", body, 1, st["concl"])
+    return page(st["title"] + " · 理论研究", body, 1, st["concl"], back=f"../index.html#{st['cat']}")
 
 
 def md_page(st, i, label, src):
     t = clean_md(open(src, encoding="utf-8").read())
     h = markdown.markdown(t, extensions=["tables", "fenced_code", "sane_lists"])
     h = h.replace("<table>", '<div class="panel scroll"><table>').replace("</table>", "</table></div>")
-    body = f"""<p class="note"><a href="{st['slug']}.html">← {E(st['title'])}</a></p>
-<article class="md">{h}</article>
+    body = f"""<article class="md">{h}</article>
 <style>.md{{display:grid;gap:12px;min-width:0}} .md h1{{font-size:30px}} .md h2{{margin-top:18px}} .md p,.md li{{color:var(--ink-2);max-width:60em}}
 .md td,.md th{{white-space:normal;text-align:left;min-width:4em}} .md code{{font-family:var(--f-mono);font-size:13px;background:var(--chip);padding:0 4px;border-radius:4px}}</style>"""
-    return page(f"{label} · {st['title']}", body, 1)
+    return page(f"{label} · {st['title']}", body, 1, back=f"{st['slug']}.html")
 
 
 def card(st):

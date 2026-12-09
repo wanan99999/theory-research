@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>首板回调、热点龙头轮动能稳定赚钱吗？ · 理论研究</title><meta name="description" content="不能稳定赚钱。首板回调按券商报告的近似规则每笔为负；只有「组合 + 次日低开」每笔 +0.5%，单边滑点 0.3% 就归零。热点行业轮动 2023 起 −43%；按概念轮动只在 2026 年有效，且概念成分有后视偏差。">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&family=Noto+Sans+SC:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap"><link rel="stylesheet" href="../assets/site.css?v=202612081922"><script>if(top!==self)document.documentElement.className+=" in-app"</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&family=Noto+Sans+SC:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap"><link rel="stylesheet" href="../assets/site.css?v=202612081932"><script>if(top!==self)document.documentElement.className+=" in-app"</script>
 </head><body>
 <header class="top"><div class="bar"><a class="hub" href="https://wanan99999.github.io/strategy-hub/" title="返回策略汇总">← 策略汇总</a><a class="brand" href="../index.html">理论研究</a>
 <nav><a href="../index.html#index">指数与大盘</a><a href="../index.html#stock">个股规律</a><a href="../index.html#sector">行业与板块</a></nav></div></header>
-<main class="wrap">
+<main class="wrap"><nav class="crumb"><a class="back" href="../index.html#stock" data-back>返回</a></nav>
 <header class="hero"><div class="eyebrow">理论研究 · 个股规律 · 2026-11-26</div>
 <h1>首板回调、热点龙头轮动能稳定赚钱吗？</h1>
 <p class="answer"><span class="pill bad" style="font-size:13px;vertical-align:2px">不成立</span> 不能稳定赚钱。首板回调按券商报告的近似规则每笔为负；只有「组合 + 次日低开」每笔 +0.5%，单边滑点 0.3% 就归零。热点行业轮动 2023 起 −43%；按概念轮动只在 2026 年有效，且概念成分有后视偏差。</p>
@@ -14,5 +14,11 @@
 <section><div class="sec-head"><div class="no">02</div><h2>口径</h2></div><ul class="findings"><li>首板 = 收盘涨停、非一字、前 10 日无涨停、上市 ≥60 天、非 ST/北交所；T+2 开盘买（开盘涨停买不到）。</li></ul></section>
 
 </main>
+<script>
+/* 返回键：从本站页面进来就回到上一页（保留滚动位置），直接打开时跳到 href */
+document.querySelectorAll("[data-back]").forEach(function (a) { a.addEventListener("click", function (e) {
+  try { if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) { e.preventDefault(); history.back(); } } catch (err) {}
+}); });
+</script>
 <footer class="foot"><div class="wrap-f">理论研究 · 用数据检验市场说法 · 仅供研究参考，不构成投资建议</div></footer>
 </body></html>
