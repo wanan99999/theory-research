@@ -17,6 +17,7 @@
     "事件研究",
     "行情状态"
    ],
+   "short": "只在下跌趋势里，宣布逆回购后次日创业板、科创容易大跌",
    "url": "reports/reverse-repo.html"
   },
   {
@@ -33,6 +34,7 @@
     "箱体",
     "ADX"
    ],
+   "short": "只能减少回撤，跑不赢一直持有",
    "url": "reports/range-trading.html"
   },
   {
@@ -48,6 +50,7 @@
     "热点轮动",
     "龙头"
    ],
+   "short": "不能，算上滑点后基本不赚钱",
    "url": "reports/first-board.html"
   },
   {
@@ -63,6 +66,7 @@
     "短期反转",
     "低波动"
    ],
+   "short": "不能，A 股个股短期是反转，不是动量",
    "url": "reports/stock-momentum.html"
   },
   {
@@ -77,6 +81,7 @@
     "趋势择时",
     "行情状态"
    ],
+   "short": "能，但要用 20 日左右的短周期规则，长均线不好用",
    "url": "reports/trend-timing.html"
   },
   {
@@ -91,6 +96,7 @@
     "行业轮动",
     "动量"
    ],
+   "short": "无效，用涨跌趋势挑行业和随便挑差不多",
    "url": "reports/sector-rotation.html"
   },
   {
@@ -106,6 +112,7 @@
     "顺势",
     "高股息"
    ],
+   "short": "抄底不成立，跌得越深后面越弱",
    "url": "reports/bank-bottom-momentum.html"
   },
   {
@@ -121,6 +128,7 @@
     "分红",
     "区间"
    ],
+   "short": "回看能跑赢，但用了未来数据，实盘版本收益明显下降",
    "url": "reports/bank-yield-band.html"
   },
   {
@@ -135,6 +143,7 @@
     "跳空缺口",
     "大跌反弹"
    ],
+   "short": "只有跌超 2% 的恐慌大跌后，次日才有反弹优势",
    "url": "reports/gap-drop-rebound.html"
   },
   {
@@ -150,6 +159,7 @@
     "放量",
     "上涨概率"
    ],
+   "short": "金叉、上行通道、暴涨、放量之后，个股并不更容易涨",
    "url": "reports/stage-uprate.html"
   },
   {
@@ -164,6 +174,7 @@
     "技术指标",
     "次日预测"
    ],
+   "short": "每天预测≈抛硬币，只有超卖时预测次日上涨较准",
    "url": "reports/sse-nextday.html"
   }
  ]

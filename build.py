@@ -91,7 +91,7 @@ def card(st):
     href = st.get("report") or f"reports/{st['slug']}.html"
     return f"""<a class="card" href="{href}">
 <div class="tags"><span class="pill {PILL[st['verdict']]}">{st['verdict']}</span>{''.join(f'<span>{E(t)}</span>' for t in st['tags'][:4])}</div>
-<h3>{E(st['title'])}</h3><p class="concl">{E(st['concl'])}</p>
+<h3>{E(st["title"])}</h3><p class="concl">{E(st.get("short") or st["concl"])}</p>
 <div class="ft"><span class="num">{st['date']}</span><span>阅读 →</span></div></a>"""
 
 
@@ -104,7 +104,7 @@ def main():
             open(os.path.join(ROOT, "reports", st["slug"] + ".html"), "w", encoding="utf-8").write(summary_page(st, files))
         for i, (label, src) in enumerate(st.get("md", [])):
             open(os.path.join(ROOT, "reports", f"{st['slug']}-{i+1}.html"), "w", encoding="utf-8").write(md_page(st, i, label, src))
-        meta.append({k: st[k] for k in ["slug", "cat", "date", "verdict", "title", "concl", "tags"]} |
+        meta.append({k: st[k] for k in ["slug", "cat", "date", "verdict", "title", "concl", "tags"] if k in st} | {"short": st.get("short", "")} |
                     {"url": st.get("report") or f"reports/{st['slug']}.html"})
     groups = ""
     for c, name in CATS:
