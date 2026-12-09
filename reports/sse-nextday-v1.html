@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>收盘后能预测上证指数第二天的涨跌吗？ · 理论研究</title><meta name="description" content="每天都预测做不到：各种指标和机器学习全覆盖准确率约 50~54%，等于抛硬币。只有「超卖」时（KDJ 的 K&lt;20、RSI&lt;38 或 J&lt;0）预测次日上涨较准，验证段 9/11。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&family=Noto+Sans+SC:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap"><link rel="stylesheet" href="../assets/site.css?v=202612082142"><script>if(top!==self)document.documentElement.className+=" in-app"</script>
+</head><body>
+<header class="top"><div class="bar"><a class="hub" href="https://wanan99999.github.io/strategy-hub/" title="返回策略汇总">← 策略汇总</a><a class="brand" href="../index.html">理论研究</a>
+<nav><a href="../index.html#index">指数与大盘</a><a href="../index.html#stock">个股规律</a><a href="../index.html#sector">行业与板块</a></nav></div></header>
+<main class="wrap"><nav class="crumb"><a class="back" href="../index.html#index" data-back>返回</a></nav>
+<header class="hero"><div class="eyebrow">理论研究 · 指数与大盘 · 2026-07-15</div>
+<h1>收盘后能预测上证指数第二天的涨跌吗？</h1>
+<p class="answer"><span class="pill warn" style="font-size:13px;vertical-align:2px">部分成立</span> 每天都预测做不到：各种指标和机器学习全覆盖准确率约 50~54%，等于抛硬币。只有「超卖」时（KDJ 的 K&lt;20、RSI&lt;38 或 J&lt;0）预测次日上涨较准，验证段 9/11。</p>
+<div class="meta"><span>沪指</span><span>技术指标</span><span>次日预测</span><span>训练 2025-11 ~ 2026-02，验证 2026-03 ~ 2026-07</span></div></header>
+<section><div class="sec-head"><div class="no">01</div><h2>主要发现</h2></div><ol class="findings"><li><b>全覆盖预测 ≈ 抛硬币</b>：滚动 Logistic 53.8%、GBDT 47.3%；单个指标中位数切分 50~60%，而且训练段和验证段结论不一致。</li><li><b>超卖反弹信号有效</b>：K<20 或 RSI<38 或 J=3K−2D<0 时预测次日涨，验证段 9/11 = 81.8%，全期 13/17 = 76.5%。</li><li><b>高位死叉</b>（KDJ 死叉且 K>60 → 次日跌）全期 5/6 次正确；但超买看跌信号在偏多时段全部失效。</li><li>加入 16 个市场宽度特征（跌停/大跌股占比、上涨股成交占比等）后，全覆盖准确率仍只有 50.5~52.7%；宽度只能<b>确认恐慌强度</b>：超卖 + 当日大跌股占比 >10% 验证段 5/5。</li><li>缺陷：连续瀑布下跌时超卖信号会连错（2026-03-19/20）；样本小，有多重检验风险。</li></ol></section>
+<section><div class="sec-head"><div class="no">02</div><h2>口径</h2></div><ul class="findings"><li>数据：全 A 5529 只股票 + 上证指数的收盘价、成交量、换手率、MA、RSI、MACD、KDJ（2025-11 ~ 2026-07）。</li><li>收盘后用当天及以前数据预测第二天上证涨跌；训练段 / 验证段分开，避免看着结果挑参数。</li></ul></section>
+
+</main>
+<script>
+/* 返回键：从本站页面进来就回到上一页（保留滚动位置），直接打开时跳到 href */
+document.querySelectorAll("[data-back]").forEach(function (a) { a.addEventListener("click", function (e) {
+  try { if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) { e.preventDefault(); history.back(); } } catch (err) {}
+}); });
+</script>
+<footer class="foot"><div class="wrap-f">理论研究 · 用数据检验市场说法 · 仅供研究参考，不构成投资建议</div></footer>
+</body></html>

@@ -1,24 +1,44 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>首板回调、热点龙头轮动能稳定赚钱吗？ · 理论研究</title><meta name="description" content="不能稳定赚钱。首板回调按券商报告的近似规则每笔为负；只有「组合 + 次日低开」每笔 +0.5%，单边滑点 0.3% 就归零。热点行业轮动 2023 起 −43%；按概念轮动只在 2026 年有效，且概念成分有后视偏差。">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&family=Noto+Sans+SC:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap"><link rel="stylesheet" href="../assets/site.css?v=202612082105"><script>if(top!==self)document.documentElement.className+=" in-app"</script>
+<title>首板回调、热点龙头轮动能稳定赚钱吗？ · 理论研究</title><meta name="description" content="不能，算上滑点后基本不赚钱">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&family=Noto+Sans+SC:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap"><link rel="stylesheet" href="../assets/site.css?v=202612082142"><script>if(top!==self)document.documentElement.className+=" in-app"</script>
 </head><body>
 <header class="top"><div class="bar"><a class="hub" href="https://wanan99999.github.io/strategy-hub/" title="返回策略汇总">← 策略汇总</a><a class="brand" href="../index.html">理论研究</a>
 <nav><a href="../index.html#index">指数与大盘</a><a href="../index.html#stock">个股规律</a><a href="../index.html#sector">行业与板块</a></nav></div></header>
 <main class="wrap"><nav class="crumb"><a class="back" href="../index.html#stock" data-back>返回</a></nav>
-<header class="hero"><div class="eyebrow">理论研究 · 个股规律 · 2026-11-26</div>
+<header class="hero">
+<div class="eyebrow">理论研究 · 个股规律 · 2026-11-26</div>
 <h1>首板回调、热点龙头轮动能稳定赚钱吗？</h1>
-<p class="answer"><span class="pill bad" style="font-size:13px;vertical-align:2px">不成立</span> 不能稳定赚钱。首板回调按券商报告的近似规则每笔为负；只有「组合 + 次日低开」每笔 +0.5%，单边滑点 0.3% 就归零。热点行业轮动 2023 起 −43%；按概念轮动只在 2026 年有效，且概念成分有后视偏差。</p>
-<div class="meta"><span>首板</span><span>涨停</span><span>热点轮动</span><span>龙头</span><span>2021-11 起，2023 起为主</span></div></header>
-<section><div class="sec-head"><div class="no">01</div><h2>主要发现</h2></div><ol class="findings"><li><b>首板回调</b>：全部候选和券商近似规则（次日 −5%~+3%、位置 ≤0.8、情绪非衰退）每笔都为负，组合年化 −20%~−57%。</li><li>唯一有效：次日 0~+3%、同行业当日涨停 3~10 家、全市场涨停 50~120 家、T+2 竞价低开 → 每笔 +0.5%，但条件是看过全样本挑的，有过拟合嫌疑。</li><li><b>热点行业轮动</b>（新高 + 涨停家数定热度）：2023 起行业指数 −43%、龙头 −13%；只有窄幅结构行情（如 2026 年 3–6 月）才赢。</li><li><b>热点概念轮动</b>：2026 年全年 +16%（需全市场新高家数开关，否则 −36%），但只有一年样本、概念用的是 2026-07 快照，结论只算初步。</li></ol></section>
-<section><div class="sec-head"><div class="no">02</div><h2>口径</h2></div><ul class="findings"><li>首板 = 收盘涨停、非一字、前 10 日无涨停、上市 ≥60 天、非 ST/北交所；T+2 开盘买（开盘涨停买不到）。</li></ul></section>
+<div class="verdict"><span class="pill bad">不成立</span></div>
+<ul class="concl-list"><li>首板回调按券商报告的规则<mark>每笔都亏钱</mark>。</li><li>加条件后能做到<mark>每笔 +0.5%，但滑点稍大就归零</mark>，且有过拟合嫌疑。</li><li>追热点行业<mark>2023 年以来大幅亏损</mark>；按热点概念轮动<mark>只在 2026 年有效</mark>，样本太短。</li></ul>
+</header>
 
-</main>
+<section><div class="sec-head"><div class="no">01</div><h2>各方案的回测结果</h2></div>
+<div class="panel scroll"><table><thead><tr><th>方案</th><th>区间</th><th>结果</th><th>能不能用</th></tr></thead><tbody><tr><td>首板回调 · 券商近似规则</td><td>2021-11 起</td><td>每笔为负，组合年化 −20%~−57%</td><td><span class="st" style="background:var(--good-bg);color:var(--good)">不能</span></td></tr><tr><td>首板回调 · 组合条件 + 次日低开</td><td>2023 起</td><td>年化约 +19%~+25%，每笔 +0.5%；单边滑点 0.3% 时归零</td><td><span class="st">勉强，怕滑点和过拟合</span></td></tr><tr><td>热点行业轮动 · 行业指数</td><td>2023 起</td><td>累计 −43%</td><td><span class="st" style="background:var(--good-bg);color:var(--good)">不能</span></td></tr><tr><td>热点行业轮动 · 行业龙头</td><td>2023 起</td><td>累计 −13%</td><td><span class="st" style="background:var(--good-bg);color:var(--good)">不能</span></td></tr><tr><td>热点概念轮动 · 完整流程</td><td>2026 年</td><td>+16.0%（回撤 −26.5%）；去掉市场开关 −36%</td><td><span class="st">只有一年样本</span></td></tr></tbody></table></div>
+
+<p class="src">数据：沪深 A 股日线，首板 = 收盘涨停、非一字、前 10 日无涨停；成本含佣金双边 0.025%、印花税。来源：新浪财经个股日线（不复权，2021-11 起，5223 只），本地回测（2026-11-26）</p>
+</section>
+
+<section><div class="sec-head"><div class="no">02</div><h2>关键数据</h2></div>
+<div class="kpis"><div class="kpi"><div class="k">首板回调 · 券商近似规则</div><div class="v down">每笔 < 0</div><div class="s">组合年化 −20%~−57%</div></div><div class="kpi"><div class="k">组合条件 + 低开 · 每笔</div><div class="v up">+0.5%</div><div class="s">单边滑点 0.3% 即归零</div></div><div class="kpi"><div class="k">热点行业轮动 · 2023 起</div><div class="v down">−43%</div><div class="s">行业指数累计；龙头 −13%</div></div><div class="kpi"><div class="k">热点概念轮动 · 2026 年</div><div class="v up">+16.0%</div><div class="s">去掉开关 −36%</div></div></div>
+<p class="src">数据：2021-11 至 2026-11 回测。来源：新浪财经个股日线（不复权，2021-11 起，5223 只），本地回测（2026-11-26）</p>
+</section>
+
+<section><div class="sec-head"><div class="no">03</div><h2>研究内容</h2></div>
+<ol class="qs"><li><a href="#q1"><b>首板回调按券商报告的规则能赚钱吗？</b></a><span>先检验原始说法。</span></li><li><a href="#q2"><b>加条件后能变成正收益吗？可靠吗？</b></a><span>原规则不行，找有效的子集，并检查是否过拟合。</span></li><li><a href="#q3"><b>改成追热点行业（行业指数或龙头）呢？</b></a><span>首板依赖个股，换成更宽的热点行业。</span></li><li><a href="#q4"><b>按热点概念轮动呢？</b></a><span>热点常按题材而不是行业走，检验概念口径。</span></li></ol>
+</section>
+
+<section><div class="sec-head"><div class="no">04</div><h2>研究方法</h2></div>
+<div class="panel"><dl class="method"><dt>样本</dt><dd>沪深 A 股 5223 只（不复权），2021-11 起，主结论看 2023 起；用当前股票名单，有轻微幸存者偏差。</dd><dt>首板</dt><dd>收盘涨停、非一字板、前 10 日无涨停、上市 ≥60 天、非 ST 和北交所；第 1 天看回调，第 2 天开盘买（开盘涨停买不到），收盘涨停继续拿，否则次日收盘卖。</dd><dt>热点行业</dt><dd>申万二级行业内 250 日新高家数 + 涨停家数（5 日累计）为热度；连续 2 天前 5 且升温买入，掉出前 10 卖出，同时拿 3 个行业。</dd><dt>热点概念</dt><dd>Wind 概念板块（2026-07 快照）；概念 20 日涨幅与新高 + 涨停占比各占一半打分；全市场 250 日新高 10 日均值 ≥60 才开仓。</dd><dt>成本</dt><dd>佣金双边 0.025%、印花税 0.05%（2023-08-28 前 0.1%）；轮动另计单边滑点 0.1%。</dd></dl></div>
+</section>
+
+<section><div class="sec-head"><div class="no">05</div><h2>研究过程</h2></div>
+<h3 class="q" id="q1">5.1 首板回调按券商报告的规则能赚钱吗？</h3><div class="panel scroll"><table><thead><tr><th>规则</th><th class=r>每笔平均</th><th class=r>组合年化</th></tr></thead><tbody><tr><td>全部首板，第 2 天开盘买</td><td class="r">为负</td><td class="r">亏损</td></tr><tr><td>券商近似规则：次日 −5%~+3%、位置 ≤0.8、情绪非衰退</td><td class="r">为负</td><td class="r">−20%~−57%</td></tr></tbody></table></div><div class="keybox"><p><b>原始规则亏钱。</b>全部首板和券商近似规则每笔都是负的。</p></div><p class="src">数据：2021-11 起全部首板样本。来源：新浪财经个股日线（不复权，2021-11 起，5223 只），本地回测（2026-11-26）</p><h3 class="q" id="q2">5.2 加条件后能变成正收益吗？可靠吗？</h3><div class="kpis"><div class="kpi"><div class="k">2023 起年化（每次最多 5 只）</div><div class="v up">+19%~+25%</div><div class="s">回撤约 −29%</div></div><div class="kpi"><div class="k">每笔平均</div><div class="v ">+0.5%</div><div class="s">平均只占用 1~2 只仓位</div></div><div class="kpi"><div class="k">2023 年</div><div class="v ">≈ 0</div><div class="s">收益集中在 2024 年后</div></div><div class="kpi"><div class="k">单边滑点 0.3%</div><div class="v down">≈ 0</div><div class="s">收益基本被吃掉</div></div></div><div class="keybox"><p><b>只有一个组合有效，而且不可靠。</b>条件为：次日涨 0~3%、同行业当天涨停 3~10 家、全市场涨停 50~120 家、第 2 天竞价低开。这些条件是看过全部样本后挑的，有过拟合嫌疑；实盘滑点稍大就不赚钱。</p></div><p class="src">数据：2023 起首板样本。来源：新浪财经个股日线（不复权，2021-11 起，5223 只），本地回测（2026-11-26）</p><h3 class="q" id="q3">5.3 改成追热点行业（行业指数或龙头）呢？</h3><div class="panel scroll"><svg class="ch" data-chart="q3"></svg></div><div class="panel scroll"><table><thead><tr><th>区间</th><th class=r>行业指数</th><th class=r>行业龙头</th></tr></thead><tbody><tr><td>2023 起全段</td><td class="r"><span class="num down">-43%</span></td><td class="r"><span class="num down">-13%</span></td></tr><tr><td>2026 全年</td><td class="r"><span class="num down">-35%</span></td><td class="r">—</td></tr></tbody></table></div><div class="keybox"><p><b>多数时候跑输大盘。</b>只有窄幅结构性行情（如 2026 年 3–6 月半导体）行业指数才赢；热点刚确认时买涨得最多的龙头，之后 10 天平均跑输行业约 2 个百分点。</p></div><p class="src">数据：申万二级行业指数及成分股流通市值前 3 龙头，同时持有 3 个行业。来源：新浪财经个股日线（不复权，2021-11 起，5223 只），本地回测（2026-11-26）</p><h3 class="q" id="q4">5.4 按热点概念轮动呢？</h3><div class="panel scroll"><svg class="ch" data-chart="q4"></svg></div><div class="panel scroll"><table><thead><tr><th>区间</th><th class=r>概念轮动</th><th class=r>创业板指</th><th class=r>沪深300</th></tr></thead><tbody><tr><td>2026-03 ~ 06</td><td class="r"><span class="num up">+27.6%</span></td><td class="r"><span class="num up">+31.8%</span></td><td class="r"><span class="num up">+6.2%</span></td></tr><tr><td>2026 全年（含市场开关）</td><td class="r"><span class="num up">+16.0%</span></td><td class="r">—</td><td class="r">—</td></tr><tr><td>2026 全年（不用开关）</td><td class="r"><span class="num down">-36%</span></td><td class="r">—</td><td class="r">—</td></tr></tbody></table></div><div class="keybox"><p><b>2026 年赚钱，但结论只算初步。</b>只有一年样本；概念成分用的是 2026-07 的快照，有后视偏差；市场开关阈值从 60 换到 100、150 结果明显变差；止损 26 笔合计亏 269 万，是最大拖累。</p></div><p class="src">数据：Wind 概念板块（2026-07 快照）、全 A 日线；1000 万本金、最多 10 只、同概念不超过 2 只。7 月后开关关闭空仓。来源：新浪财经个股日线（不复权，2021-11 起，5223 只），本地回测（2026-11-26）</p></section></main>
 <script>
 /* 返回键：从本站页面进来就回到上一页（保留滚动位置），直接打开时跳到 href */
 document.querySelectorAll("[data-back]").forEach(function (a) { a.addEventListener("click", function (e) {
   try { if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) { e.preventDefault(); history.back(); } } catch (err) {}
 }); });
 </script>
-<footer class="foot"><div class="wrap-f">理论研究 · 用数据检验市场说法 · 仅供研究参考，不构成投资建议</div></footer>
+<footer class="foot"><div class="wrap-f">理论研究 · 用数据检验市场说法 · 仅供研究参考，不构成投资建议 · 历史版本：<a href="first-board-v1.html">第1版（摘要页）</a></div></footer><script>window.CHARTS={"q3": {"type": "bar", "title": "热点行业轮动：两段上涨行情里的收益", "unit": "ret", "d": 1, "cats": ["2025-04 ~ 11", "2026-03 ~ 06"], "series": [{"name": "行业指数", "values": [-2.2, 27.8]}, {"name": "行业龙头", "values": [16.5, 4.2]}, {"name": "沪深300", "color": "#8B8F96", "values": [19.0, 6.0]}, {"name": "中证1000", "color": "#B9BEC6", "values": [18.5, null]}]}, "q4": {"type": "bar", "title": "热点概念轮动（完整流程）2026 年逐月收益", "unit": "ret", "d": 1, "labels": true, "cats": ["1 月", "2 月", "3 月", "4 月", "5 月", "6 月", "7 月"], "series": [{"name": "月收益", "values": [-0.5, 3.0, -16.0, 21.5, 19.3, 8.4, -14.2], "colors": ["var(--down)", "var(--up)", "var(--down)", "var(--up)", "var(--up)", "var(--up)", "var(--down)"]}]}}</script><script src="../assets/report.js?v=202612082142"></script>
 </body></html>

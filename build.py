@@ -1,7 +1,8 @@
 # 理论研究站点生成：studies.py → index.html + reports/<slug>.html（摘要页/Markdown 报告页）+ files/ 附件 + studies.json
 import os, re, shutil, json, html, datetime
-import markdown
+import markdown, importlib.util
 from studies import STUDIES, CATS
+import report_lib
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 E = html.escape
@@ -19,7 +20,7 @@ document.querySelectorAll("[data-back]").forEach(function (a) { a.addEventListen
 </script>"""
 
 
-def page(title, body, depth=0, desc="", back=None):
+def page(title, body, depth=0, desc="", back=None, hist="", tail=""):
     pre = "../" * depth
     return f"""<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -30,7 +31,7 @@ def page(title, body, depth=0, desc="", back=None):
 <nav><a href="{pre}index.html#index">指数与大盘</a><a href="{pre}index.html#stock">个股规律</a><a href="{pre}index.html#sector">行业与板块</a></nav></div></header>
 <main class="wrap">{f'<nav class="crumb"><a class="back" href="{back}" data-back>返回</a></nav>' if back else ""}{body}</main>
 {BACKJS if back else ""}
-<footer class="foot"><div class="wrap-f">理论研究 · 用数据检验市场说法 · 仅供研究参考，不构成投资建议</div></footer>
+<footer class="foot"><div class="wrap-f">理论研究 · 用数据检验市场说法 · 仅供研究参考，不构成投资建议{f" · 历史版本：{hist}" if hist else ""}</div></footer>{tail}
 </body></html>"""
 
 
@@ -87,6 +88,16 @@ def md_page(st, i, label, src):
     return page(f"{label} · {st['title']}", body, 1, back=f"{st['slug']}.html")
 
 
+def load_spec(slug):
+    f = os.path.join(ROOT, "specs", slug.replace("-", "_") + ".py")
+    if not os.path.exists(f):
+        return None
+    import sys; sys.path.insert(0, os.path.dirname(f)) if os.path.dirname(f) not in sys.path else None
+    sp = importlib.util.spec_from_file_location("spec_" + slug.replace("-", "_"), f)
+    m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
+    return m.spec()
+
+
 def card(st):
     href = st.get("report") or f"reports/{st['slug']}.html"
     return f"""<a class="card" href="{href}">
@@ -101,7 +112,18 @@ def main():
     for st in STUDIES:
         files = copy_files(st)
         if not st.get("report"):
-            open(os.path.join(ROOT, "reports", st["slug"] + ".html"), "w", encoding="utf-8").write(summary_page(st, files))
+            S = load_spec(st["slug"])
+            if S:
+                open(os.path.join(ROOT, "reports", st["slug"] + "-v1.html"), "w", encoding="utf-8").write(summary_page(st, files))
+                S.setdefault("history", [("第1版（摘要页）", st["slug"] + "-v1.html")])
+                if files or st.get("links") or st.get("md"):
+                    S["files"] = "".join(f'<li><a href="../{u}">{E(l)}</a> <span class="note" style="display:inline">· {size(n)}</span></li>' for l, u, n in files) +                         "".join(f'<li><a href="{u}" target="_blank" rel="noopener">{E(l)}</a></li>' for l, u in st.get("links", [])) +                         "".join(f'<li><a href="{st["slug"]}-{i+1}.html">{E(l)}</a></li>' for i, (l, _) in enumerate(st.get("md", [])))
+                b, hist, tail = report_lib.render(st, S, dict(CATS)[st["cat"]])
+                tail = tail + f'<script src="../assets/report.js?v={VER}"></script>'
+                open(os.path.join(ROOT, "reports", st["slug"] + ".html"), "w", encoding="utf-8").write(
+                    page(st["title"] + " · 理论研究", b, 1, st.get("short", ""), back=f"../index.html#{st['cat']}", hist=hist, tail=tail))
+            else:
+                open(os.path.join(ROOT, "reports", st["slug"] + ".html"), "w", encoding="utf-8").write(summary_page(st, files))
         for i, (label, src) in enumerate(st.get("md", [])):
             open(os.path.join(ROOT, "reports", f"{st['slug']}-{i+1}.html"), "w", encoding="utf-8").write(md_page(st, i, label, src))
         meta.append({k: st[k] for k in ["slug", "cat", "date", "verdict", "title", "concl", "tags"] if k in st} | {"short": st.get("short", "")} |
