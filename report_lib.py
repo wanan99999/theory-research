@@ -61,10 +61,10 @@ def render(st, S, cat_name):
     concl = "".join(f"<li>{c}</li>" for c in S["concl"])
     core = S["core"]
     body = f"""
-<header class="hero">
+<header class="hero rp v-{PILL[st['verdict']]}">
 <div class="eyebrow">理论研究 · {cat_name} · {st['date']}</div>
 <h1>{E(st['title'])}</h1>
-<div class="verdict"><span class="pill {PILL[st['verdict']]}">{st['verdict']}</span></div>
+<div class="verdict"><span class="pill {PILL[st['verdict']]}">结论 · {st['verdict']}</span></div>
 <ul class="concl-list">{concl}</ul>
 </header>
 

@@ -56,10 +56,10 @@ for g, title in [("pre5", "公告前 5 日涨跌"), ("vol", "近期波动率"), 
                         f"<td class='num r'>{s['big']:.0f}%</td><td class='num r' style='color:var(--ink-3)'>{s['base_big']:.0f}%</td></tr>")
 
 body = f"""
-<header class="hero">
+<header class="hero rp v-warn">
 <div class="eyebrow">理论研究 · 指数与大盘 · {C['asof']}</div>
 <h1>央行宣布逆回购后，A 股会大跌吗？</h1>
-<div class="verdict"><span class="pill neu">部分成立</span></div>
+<div class="verdict"><span class="pill warn">结论 · 部分成立</span></div>
 <ul class="concl-list">
 <li><mark>下跌趋势里</mark>，央行收盘后宣布逆回购，<mark>第二天创业板、科创50 容易大跌</mark>，沪指也偏弱。</li>
 <li><mark>上涨、震荡行情里没有这个规律</mark>，第二天反而偏涨。</li>
@@ -140,8 +140,6 @@ body = f"""
 
 css = """
 .hero .verdict{margin:6px 0 4px}
-.concl-list{margin:6px 0 0;padding-left:1.2em;display:grid;gap:8px;font-size:17px;line-height:1.7;color:var(--hero-ink)}
-.concl-list mark{background:rgba(250,178,25,.28);color:#fff;font-weight:700;padding:0 3px;border-radius:3px}
 .evbox{max-height:560px;overflow:auto}
 table.ev{min-width:980px}
 table.ev thead th{position:sticky;top:0;background:var(--chip);z-index:1}
@@ -236,7 +234,7 @@ page = f"""<!doctype html>
 <meta name="description" content="下跌趋势里，央行宣布逆回购后第二天创业板、科创50 容易大跌；上涨、震荡行情里没有这个规律。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&family=Noto+Sans+SC:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="../assets/site.css?v=4"><script>if(top!==self)document.documentElement.className+=" in-app"</script>
+<link rel="stylesheet" href="../assets/site.css?v=5"><script>if(top!==self)document.documentElement.className+=" in-app"</script>
 <style>{css}</style>
 </head><body>
 <header class="top"><div class="bar"><a class="hub" href="https://wanan99999.github.io/strategy-hub/" title="返回策略汇总">← 策略汇总</a><a class="brand" href="../index.html">理论研究</a><nav><a href="../index.html">全部研究</a></nav></div></header>

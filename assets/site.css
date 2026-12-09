@@ -113,3 +113,20 @@ section > .keybox,section > .src,section > .panel + .panel,section > .kpis + .pa
 svg.ch{min-width:620px;width:100%;height:auto}
 .tip .sw{width:9px;height:9px;margin-right:5px;vertical-align:0}
 @media (max-width:560px){.method{grid-template-columns:1fr}.concl-list{font-size:15.5px}}
+
+/* ---- 报告结论卡（浅色版） ---- */
+.hero.rp{background:var(--surface);color:var(--ink);border:1px solid var(--rule);border-top:4px solid var(--warn);border-radius:16px;
+  padding:30px 34px 26px;gap:12px;box-shadow:0 1px 2px rgba(20,30,50,.04),0 10px 28px rgba(20,30,50,.06)}
+.hero.rp.v-good{border-top-color:var(--good)} .hero.rp.v-bad{border-top-color:var(--bad)}
+.hero.rp .eyebrow{color:var(--ink-3);letter-spacing:.06em}
+.hero.rp h1{color:var(--ink);font-size:clamp(26px,3.4vw,36px);line-height:1.3;margin:2px 0 0}
+.hero.rp .verdict{margin:0 0 6px}
+.hero.rp .verdict .pill{font-size:13px;font-weight:600;padding:4px 12px}
+.hero.rp .concl-list{list-style:none;margin:0;padding:0;display:block;counter-reset:c;font-size:16.5px;line-height:1.75;color:var(--ink-2);border-top:1px solid var(--rule)}
+.hero.rp .concl-list li{counter-increment:c;position:relative;display:block;padding:13px 0 13px 40px;border-bottom:1px dashed var(--rule)}
+.hero.rp .concl-list li:last-child{border-bottom:0;padding-bottom:2px}
+.hero.rp .concl-list li::before{content:counter(c);position:absolute;left:0;top:16px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;
+  font:600 12.5px/1 var(--f-mono);color:var(--accent);background:var(--accent-bg)}
+.hero.rp .concl-list mark{color:var(--ink);font-weight:700;padding:0 2px;border-radius:0;
+  background:linear-gradient(transparent 60%,rgba(250,178,25,.42) 60%)}
+@media (max-width:560px){.hero.rp{padding:22px 18px 18px}.hero.rp .concl-list{font-size:15.5px}}
