@@ -1,5 +1,6 @@
 # results.json → reports/reverse-repo.html（可视化报告，样式用站点 assets/site.css）
 import json, os, html
+from cls_part import NEW_HEAD
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 R = json.load(open(os.path.join(HERE, "results.json"), encoding="utf-8"))
@@ -85,23 +86,10 @@ data_js = json.dumps({
 
 kp = nd
 body = f"""
-<header class="hero">
-  <div class="eyebrow">理论研究 · 货币政策事件 · {R['meta']['asof']} 数据</div>
-  <h1>央行宣布逆回购后，A 股会大跌吗？</h1>
-  <p class="answer">结论：<b>不会。</b>央行收盘后预告逆回购，第二天五个指数出现大跌（跌 1% 以上）的概率都和平常差不多，大盘股甚至更少；
-  每天早上 9:20 公布大额净投放的那天，大盘股和沪指也没有变化，只有<b>创业板、科创50 略偏弱，但统计上不显著</b>，不能当规律用。</p>
-  <div class="meta"><span>人民银行官网公告 {R['daily_meta']['notices']:,} 天 + 专项公告 140 余条</span><span>主结论 2023 年起</span><span>2016–2022 作参考</span><span>大跌 = 单日跌幅 ≥ 1%</span></div>
-</header>
-
-<div class="kpis">
-  <div class="kpi"><div class="k">盘后逆回购预告</div><div class="v">{pre['events']} 次</div><div class="s">2025-06 起，基本都在 17:00 发布</div></div>
-  <div class="kpi"><div class="k">次日 上证50 大跌概率</div><div class="v">{kp['sh000016']['big']:.1f}%</div><div class="s">平时 {kp['sh000016']['base_big']:.1f}% · 反而更低</div></div>
-  <div class="kpi"><div class="k">次日 沪指 大跌概率</div><div class="v">{kp['sh000001']['big']:.1f}%</div><div class="s">平时 {kp['sh000001']['base_big']:.1f}% · 差别不显著</div></div>
-  <div class="kpi"><div class="k">次日 创业板 / 科创50</div><div class="v">{kp['sz399006']['big']:.0f}% / {kp['sh000688']['big']:.0f}%</div><div class="s">平时 {kp['sz399006']['base_big']:.0f}% / {kp['sh000688']['base_big']:.0f}% · 本来就常大跌</div></div>
-</div>
+{NEW_HEAD}
 
 <section>
-  <div class="sec-head"><div class="no">速查表</div><h2>不同时间发布的逆回购消息，对应哪天、哪个指数要小心</h2>
+  <div class="sec-head"><div class="no">第1版 · 速查表</div><h2>不同时间发布的逆回购消息，对应哪天、哪个指数要小心</h2>
   <p>格子里是「事件后大跌概率 / 同期普通日子大跌概率」。红底 = 事件后大跌明显多一些；绿底 = 反而更少。统计显著性用随机抽同样天数 5000 次的方法检验。</p></div>
   <div class="panel scroll"><table style="min-width:900px">
     <thead><tr><th>消息类型（发布时间）</th>{''.join(f'<th>{SHORT[c]}</th>' for c in ORDER)}</tr></thead>
@@ -110,7 +98,7 @@ body = f"""
 </section>
 
 <section>
-  <div class="sec-head"><div class="no">01 · 口径</div><h2>先分清消息是什么时候出来的</h2>
+  <div class="sec-head"><div class="no">第1版 · 01 · 口径</div><h2>先分清消息是什么时候出来的</h2>
   <p>同一条「央行开展逆回购」的新闻，发布时间不同，能影响的是不同的交易时段。本研究按人民银行官网每条公告的<b>精确发布时间</b>分三类：</p></div>
   <div class="panel scroll"><table style="min-width:720px">
     <thead><tr><th>发布时点</th><th>典型消息</th><th>看哪段涨跌</th><th>样本</th></tr></thead>
@@ -122,7 +110,7 @@ body = f"""
 </section>
 
 <section>
-  <div class="sec-head"><div class="no">02 · 盘后预告</div><h2>收盘后预告逆回购，第二天并没有更容易大跌</h2></div>
+  <div class="sec-head"><div class="no">第1版 · 02 · 盘后预告</div><h2>收盘后预告逆回购，第二天并没有更容易大跌</h2></div>
   <div class="keybox"><p><b>要点：</b>{pre['events']} 次预告后的第二天，大跌概率和平时的差距都在 ±7 个百分点以内，随机检验 p 值全部大于 0.2。
   第二天开盘平均略低开（沪指 {pre['next_gap']['sh000001']['mean']:+.2f}%，平时 {pre['next_gap']['sh000001']['base_mean']:+.2f}%），但盘中基本收回。</p></div>
   <div class="panel" style="display:grid;gap:12px">
@@ -143,7 +131,7 @@ body = f"""
 </section>
 
 <section>
-  <div class="sec-head"><div class="no">03 · 每日 9:20 公告</div><h2>早上公布的投放量大小，和当天涨跌几乎没有关系</h2>
+  <div class="sec-head"><div class="no">第1版 · 03 · 每日 9:20 公告</div><h2>早上公布的投放量大小，和当天涨跌几乎没有关系</h2>
   <p>把 2023 年以来每天的净投放（当天逆回购 − 当天到期）从大到小分成 10 组，看每组当天的大跌概率。</p></div>
   <div class="keybox"><p><b>要点：</b>净投放与当天涨跌的相关系数只有 {R['corr']['sh000001']['same']:+.2f}（沪指），几乎为零。最大一组（净投放 ≥ {daily['sh000001']['q_hi']} 亿）当天：
   上证50、沪指大跌概率与平时一样；创业板 {daily['sz399006']['net_top10']['big']:.0f}%（平时 {daily['sz399006']['net_top10']['base_big']:.0f}%）、科创50 {daily['sh000688']['net_top10']['big']:.0f}%（平时 {daily['sh000688']['net_top10']['base_big']:.0f}%）略高，p≈{daily['sz399006']['net_top10']['p_big']:.2f}/{daily['sh000688']['net_top10']['p_big']:.2f}，不够显著。</p></div>
@@ -160,7 +148,7 @@ body = f"""
 </section>
 
 <section>
-  <div class="sec-head"><div class="no">04 · 政策类公告</div><h2>降息、新工具这类公告，影响取决于内容，不是「逆回购」三个字</h2>
+  <div class="sec-head"><div class="no">第1版 · 04 · 政策类公告</div><h2>降息、新工具这类公告，影响取决于内容，不是「逆回购」三个字</h2>
   <p>公开市场政策公告逐条列出（降低逆回购利率、启用买断式逆回购、增加隔夜逆回购等），按发布时点对应当天或次日涨跌。</p></div>
   <div class="panel scroll"><table style="min-width:1000px"><thead><tr><th>发布时间</th><th>时点</th><th>内容</th>{''.join(f'<th>{SHORT[c]}</th>' for c in ORDER)}</tr></thead><tbody>{polrows}</tbody></table></div>
   <ul class="findings">{intr}</ul>
@@ -171,7 +159,7 @@ body = f"""
 </section>
 
 <section>
-  <div class="sec-head"><div class="no">05 · 结论与使用建议</div><h2>怎么用这个结论</h2></div>
+  <div class="sec-head"><div class="no">第1版 · 05 · 结论与使用建议</div><h2>怎么用这个结论</h2></div>
   <ol class="findings">
     <li><b>不要因为看到「央行宣布逆回购」就卖出。</b>无论盘前、盘中还是盘后发布，第二天/当天的大跌概率都没有显著提高。</li>
     <li><b>大盘股（上证50、沪深300）最不受影响</b>；创业板、科创50 本来就有约四分之一的交易日跌超 1%，在大额净投放日略偏弱，可当作「轻微提示」，不能当信号。</li>
