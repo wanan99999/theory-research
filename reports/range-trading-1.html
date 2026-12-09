@@ -1,0 +1,1078 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>回测报告（6 种规则） · 个股区间震荡（高抛低吸）有用吗？</title><meta name="description" content="">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&family=Noto+Sans+SC:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap"><link rel="stylesheet" href="../assets/site.css?v=202612081747">
+</head><body>
+<header class="top"><div class="bar"><a class="brand" href="../index.html">理论研究</a>
+<nav><a href="../index.html#index">指数与大盘</a><a href="../index.html#stock">个股规律</a><a href="../index.html#sector">行业与板块</a></nav></div></header>
+<main class="wrap"><p class="note"><a href="range-trading.html">← 个股区间震荡（高抛低吸）有用吗？</a></p>
+<article class="md"><h1>4 只股票区间震荡（高抛低吸）策略回测报告</h1>
+<p>股票：002655 共达电声、002436 兴森科技、300249 依米康、000510 新金路
+数据：本地前复权日线，涨跌停用不复权价判断（主板 10%，创业板 2020-08-24 起 20%）
+主结论时段：2023-01-03 ~ 2026-11-26（约 3.9 年）；2015-2022 仅作参考。</p>
+<h2>一、通用口径（所有策略相同）</h2>
+<ul>
+<li><strong>不用未来数据</strong>：指标只用当天收盘及以前的数据；信号在当天收盘后产生，<strong>第二天开盘价成交</strong>。箱体上下沿用「不含当天的前 N 日」高低点。</li>
+<li><strong>成本</strong>：买入佣金 0.025% 加滑点 0.1%；卖出佣金 0.025% 加滑点 0.1% 加印花税（2023-08-28 前 0.1%，之后 0.05%）。</li>
+<li><strong>涨跌停</strong>：次日开盘就涨停，买不进，信号作废；开盘就跌停，卖不出，顺延到下一个交易日。</li>
+<li><strong>仓位</strong>：单只股票满仓或空仓，复利滚动；每只股票单独算。</li>
+<li><strong>通用止损</strong>：收盘价比买入价跌 10%，次日开盘卖；<strong>最长持有 40 个交易日</strong>，到期强制卖。另外测了止损 6%/10%/15%/不止损 × 最长持有 20/40/不限，一共 12 种组合，看结论是否稳定。</li>
+<li>「一直持有」：时段第一天开盘买入，最后一天收盘卖出，同样扣成本。</li>
+<li>最大回撤按每日收盘市值计算。</li>
+</ul>
+<h2>二、6 种区间震荡规则（资料整理）</h2>
+<p>常见做法都在讲同一件事：价格偏离「正常区间」后会回到中间。所以在下沿附近买、中轨或上沿附近卖，并且只在<strong>没有趋势</strong>的时候做（常用 ADX&lt;20~25 判断），一旦有了趋势就会连续止损。</p>
+<div class="panel scroll"><table>
+<thead>
+<tr>
+<th>编号</th>
+<th>规则</th>
+<th>买入（收盘判断，次日开盘买）</th>
+<th>卖出</th>
+<th>止损（另加通用 10% 和 40 天）</th>
+<th>默认参数 / 测试网格</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S1</td>
+<td>布林带回归</td>
+<td>收盘价 &lt; 下轨（N 日均线 − k 倍标准差）</td>
+<td>收盘价 ≥ 中轨</td>
+<td>通用</td>
+<td>默认 N=20、k=2；网格 N∈{15,20,30}、k∈{1.5,2,2.5}，共 9 组</td>
+</tr>
+<tr>
+<td>S2</td>
+<td>布林带 + ADX 震荡过滤</td>
+<td>同 S1，且 ADX(14) &lt; 阈值（确认没有趋势）</td>
+<td>收盘价 ≥ 中轨</td>
+<td>通用</td>
+<td>默认 k=2、ADX&lt;25；网格 k∈{1.5,2,2.5}、ADX∈{20,25,30}，共 9 组</td>
+</tr>
+<tr>
+<td>S3</td>
+<td>RSI 超买超卖</td>
+<td>RSI(n) &lt; 下限</td>
+<td>RSI(n) &gt; 上限</td>
+<td>通用</td>
+<td>默认 RSI6 &lt;20 买、&gt;70 卖；网格 n∈{6,14}、下限∈{20,25,30}、上限∈{60,70,80}，共 18 组</td>
+</tr>
+<tr>
+<td>S4</td>
+<td>KDJ 低位金叉</td>
+<td>昨日 K &lt; 下限，且今天 K 上穿 D</td>
+<td>昨日 K &gt; 上限，且今天 K 下穿 D</td>
+<td>通用</td>
+<td>默认 KDJ(9,3,3)、20/80；网格 n∈{9,14}、下限∈{20,25,30}、上限∈{70,80}，共 12 组</td>
+</tr>
+<tr>
+<td>S5</td>
+<td>箱体高抛低吸</td>
+<td>箱体＝前 N 日最高/最低价；箱体宽度（高/低−1）≤ W（太宽视为单边，不做）；收盘价落在箱体底部 b 比例以内</td>
+<td>收盘价到达箱体顶部 b 比例以内（用买入时的箱体）</td>
+<td>收盘价跌破箱底 3%（破箱）</td>
+<td>默认 N=40、b=20%、W=50%；网格 N∈{20,40,60}、b∈{10%,20%}、W∈{30%,50%}，共 12 组</td>
+</tr>
+<tr>
+<td>S6</td>
+<td>假跌破回归（箱体突破失败）</td>
+<td>最近 M 天内某天收盘价跌破前 N 日最低价，昨天还在下面，今天收盘重新站回那条线</td>
+<td>收盘价 ≥ 箱底 + t ×（箱高 − 箱底），t=0.5 即中轴</td>
+<td>收盘价跌破这次假跌破期间的最低价</td>
+<td>默认 N=20、M=3、t=0.5；网格 N∈{20,40,60}、M∈{3,5}、t∈{0.5,0.8}，共 12 组</td>
+</tr>
+</tbody>
+</table></div>
+<p>说明：A 股个股不能融券做空，所以「向上假突破」只能用来卖出，没有单独做成做空规则。</p>
+<h2>三、回测结果</h2>
+<h4>2023-01 ~ 2026-11-26（主结论）：默认参数</h4>
+<div class="panel scroll"><table>
+<thead>
+<tr>
+<th>股票</th>
+<th>策略</th>
+<th>总收益</th>
+<th>年化</th>
+<th>最大回撤</th>
+<th>交易次数</th>
+<th>胜率</th>
+<th>平均持有(交易日)</th>
+<th>持仓时间占比</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>共达电声</td>
+<td><strong>一直持有</strong></td>
+<td>124.1%</td>
+<td>23.1%</td>
+<td>-58.4%</td>
+<td></td>
+<td></td>
+<td></td>
+<td>100%</td>
+</tr>
+<tr>
+<td>共达电声</td>
+<td>S1布林带回归</td>
+<td>91.5%</td>
+<td>18.2%</td>
+<td>-29.1%</td>
+<td>20</td>
+<td>65%</td>
+<td>8.8</td>
+<td>19%</td>
+</tr>
+<tr>
+<td>共达电声</td>
+<td>S2布林带+ADX震荡过滤</td>
+<td>13.1%</td>
+<td>3.2%</td>
+<td>-19.3%</td>
+<td>12</td>
+<td>58%</td>
+<td>9.3</td>
+<td>12%</td>
+</tr>
+<tr>
+<td>共达电声</td>
+<td>S3 RSI超买超卖</td>
+<td>4.1%</td>
+<td>1.0%</td>
+<td>-30.6%</td>
+<td>12</td>
+<td>58%</td>
+<td>12.8</td>
+<td>16%</td>
+</tr>
+<tr>
+<td>共达电声</td>
+<td>S4 KDJ低位金叉</td>
+<td>58.1%</td>
+<td>12.5%</td>
+<td>-37.2%</td>
+<td>19</td>
+<td>47%</td>
+<td>17.7</td>
+<td>36%</td>
+</tr>
+<tr>
+<td>共达电声</td>
+<td>S5箱体高抛低吸</td>
+<td>90.5%</td>
+<td>18.0%</td>
+<td>-34.5%</td>
+<td>22</td>
+<td>45%</td>
+<td>17.5</td>
+<td>41%</td>
+</tr>
+<tr>
+<td>共达电声</td>
+<td>S6假跌破回归</td>
+<td>34.6%</td>
+<td>7.9%</td>
+<td>-43.0%</td>
+<td>23</td>
+<td>48%</td>
+<td>10.0</td>
+<td>24%</td>
+</tr>
+<tr>
+<td>兴森科技</td>
+<td><strong>一直持有</strong></td>
+<td>148.1%</td>
+<td>26.3%</td>
+<td>-56.8%</td>
+<td></td>
+<td></td>
+<td></td>
+<td>100%</td>
+</tr>
+<tr>
+<td>兴森科技</td>
+<td>S1布林带回归</td>
+<td>-41.0%</td>
+<td>-12.7%</td>
+<td>-55.3%</td>
+<td>19</td>
+<td>42%</td>
+<td>9.7</td>
+<td>20%</td>
+</tr>
+<tr>
+<td>兴森科技</td>
+<td>S2布林带+ADX震荡过滤</td>
+<td>1.4%</td>
+<td>0.4%</td>
+<td>-24.7%</td>
+<td>10</td>
+<td>60%</td>
+<td>8.9</td>
+<td>9%</td>
+</tr>
+<tr>
+<td>兴森科技</td>
+<td>S3 RSI超买超卖</td>
+<td>-8.1%</td>
+<td>-2.2%</td>
+<td>-42.5%</td>
+<td>13</td>
+<td>46%</td>
+<td>13.3</td>
+<td>18%</td>
+</tr>
+<tr>
+<td>兴森科技</td>
+<td>S4 KDJ低位金叉</td>
+<td>167.3%</td>
+<td>28.8%</td>
+<td>-40.4%</td>
+<td>21</td>
+<td>57%</td>
+<td>19.1</td>
+<td>43%</td>
+</tr>
+<tr>
+<td>兴森科技</td>
+<td>S5箱体高抛低吸</td>
+<td>32.7%</td>
+<td>7.6%</td>
+<td>-48.2%</td>
+<td>22</td>
+<td>32%</td>
+<td>12.8</td>
+<td>30%</td>
+</tr>
+<tr>
+<td>兴森科技</td>
+<td>S6假跌破回归</td>
+<td>8.6%</td>
+<td>2.1%</td>
+<td>-38.1%</td>
+<td>27</td>
+<td>41%</td>
+<td>7.7</td>
+<td>22%</td>
+</tr>
+<tr>
+<td>依米康</td>
+<td><strong>一直持有</strong></td>
+<td>9.5%</td>
+<td>2.4%</td>
+<td>-66.8%</td>
+<td></td>
+<td></td>
+<td></td>
+<td>100%</td>
+</tr>
+<tr>
+<td>依米康</td>
+<td>S1布林带回归</td>
+<td>-43.8%</td>
+<td>-13.8%</td>
+<td>-57.1%</td>
+<td>20</td>
+<td>50%</td>
+<td>7.4</td>
+<td>16%</td>
+</tr>
+<tr>
+<td>依米康</td>
+<td>S2布林带+ADX震荡过滤</td>
+<td>-20.1%</td>
+<td>-5.6%</td>
+<td>-34.6%</td>
+<td>11</td>
+<td>64%</td>
+<td>7.3</td>
+<td>8%</td>
+</tr>
+<tr>
+<td>依米康</td>
+<td>S3 RSI超买超卖</td>
+<td>-4.6%</td>
+<td>-1.2%</td>
+<td>-45.5%</td>
+<td>13</td>
+<td>46%</td>
+<td>14.2</td>
+<td>19%</td>
+</tr>
+<tr>
+<td>依米康</td>
+<td>S4 KDJ低位金叉</td>
+<td>-22.8%</td>
+<td>-6.4%</td>
+<td>-42.5%</td>
+<td>20</td>
+<td>55%</td>
+<td>25.1</td>
+<td>53%</td>
+</tr>
+<tr>
+<td>依米康</td>
+<td>S5箱体高抛低吸</td>
+<td>-38.8%</td>
+<td>-11.9%</td>
+<td>-55.9%</td>
+<td>20</td>
+<td>30%</td>
+<td>18.9</td>
+<td>40%</td>
+</tr>
+<tr>
+<td>依米康</td>
+<td>S6假跌破回归</td>
+<td>-31.5%</td>
+<td>-9.3%</td>
+<td>-32.9%</td>
+<td>19</td>
+<td>32%</td>
+<td>9.9</td>
+<td>20%</td>
+</tr>
+<tr>
+<td>新金路</td>
+<td><strong>一直持有</strong></td>
+<td>20.8%</td>
+<td>5.0%</td>
+<td>-73.8%</td>
+<td></td>
+<td></td>
+<td></td>
+<td>100%</td>
+</tr>
+<tr>
+<td>新金路</td>
+<td>S1布林带回归</td>
+<td>11.6%</td>
+<td>2.9%</td>
+<td>-43.4%</td>
+<td>21</td>
+<td>52%</td>
+<td>9.1</td>
+<td>20%</td>
+</tr>
+<tr>
+<td>新金路</td>
+<td>S2布林带+ADX震荡过滤</td>
+<td>26.7%</td>
+<td>6.3%</td>
+<td>-24.5%</td>
+<td>14</td>
+<td>57%</td>
+<td>8.9</td>
+<td>13%</td>
+</tr>
+<tr>
+<td>新金路</td>
+<td>S3 RSI超买超卖</td>
+<td>-63.4%</td>
+<td>-22.8%</td>
+<td>-67.0%</td>
+<td>18</td>
+<td>33%</td>
+<td>13.8</td>
+<td>26%</td>
+</tr>
+<tr>
+<td>新金路</td>
+<td>S4 KDJ低位金叉</td>
+<td>-28.9%</td>
+<td>-8.4%</td>
+<td>-50.9%</td>
+<td>19</td>
+<td>37%</td>
+<td>20.4</td>
+<td>41%</td>
+</tr>
+<tr>
+<td>新金路</td>
+<td>S5箱体高抛低吸</td>
+<td>-0.7%</td>
+<td>-0.2%</td>
+<td>-38.5%</td>
+<td>18</td>
+<td>39%</td>
+<td>16.4</td>
+<td>31%</td>
+</tr>
+<tr>
+<td>新金路</td>
+<td>S6假跌破回归</td>
+<td>-22.2%</td>
+<td>-6.3%</td>
+<td>-40.8%</td>
+<td>19</td>
+<td>37%</td>
+<td>10.8</td>
+<td>22%</td>
+</tr>
+</tbody>
+</table></div>
+<h4>2015-01 ~ 2022-12（仅参考）：默认参数</h4>
+<div class="panel scroll"><table>
+<thead>
+<tr>
+<th>股票</th>
+<th>策略</th>
+<th>总收益</th>
+<th>年化</th>
+<th>最大回撤</th>
+<th>交易次数</th>
+<th>胜率</th>
+<th>平均持有(交易日)</th>
+<th>持仓时间占比</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>共达电声</td>
+<td><strong>一直持有</strong></td>
+<td>29.4%</td>
+<td>3.7%</td>
+<td>-81.7%</td>
+<td></td>
+<td></td>
+<td></td>
+<td>100%</td>
+</tr>
+<tr>
+<td>共达电声</td>
+<td>S1布林带回归</td>
+<td>33.1%</td>
+<td>4.1%</td>
+<td>-46.5%</td>
+<td>39</td>
+<td>64%</td>
+<td>10.9</td>
+<td>25%</td>
+</tr>
+<tr>
+<td>共达电声</td>
+<td>S2布林带+ADX震荡过滤</td>
+<td>117.2%</td>
+<td>11.5%</td>
+<td>-27.5%</td>
+<td>24</td>
+<td>71%</td>
+<td>10.4</td>
+<td>14%</td>
+</tr>
+<tr>
+<td>共达电声</td>
+<td>S3 RSI超买超卖</td>
+<td>106.5%</td>
+<td>10.7%</td>
+<td>-49.8%</td>
+<td>33</td>
+<td>58%</td>
+<td>14.8</td>
+<td>28%</td>
+</tr>
+<tr>
+<td>共达电声</td>
+<td>S4 KDJ低位金叉</td>
+<td>-53.7%</td>
+<td>-10.2%</td>
+<td>-78.1%</td>
+<td>36</td>
+<td>39%</td>
+<td>19.9</td>
+<td>41%</td>
+</tr>
+<tr>
+<td>共达电声</td>
+<td>S5箱体高抛低吸</td>
+<td>-21.2%</td>
+<td>-3.3%</td>
+<td>-56.7%</td>
+<td>40</td>
+<td>30%</td>
+<td>14.2</td>
+<td>33%</td>
+</tr>
+<tr>
+<td>共达电声</td>
+<td>S6假跌破回归</td>
+<td>-45.2%</td>
+<td>-8.1%</td>
+<td>-64.2%</td>
+<td>47</td>
+<td>32%</td>
+<td>9.6</td>
+<td>26%</td>
+</tr>
+<tr>
+<td>兴森科技</td>
+<td><strong>一直持有</strong></td>
+<td>108.9%</td>
+<td>10.4%</td>
+<td>-68.8%</td>
+<td></td>
+<td></td>
+<td></td>
+<td>100%</td>
+</tr>
+<tr>
+<td>兴森科技</td>
+<td>S1布林带回归</td>
+<td>-33.4%</td>
+<td>-5.3%</td>
+<td>-58.7%</td>
+<td>33</td>
+<td>55%</td>
+<td>9.1</td>
+<td>17%</td>
+</tr>
+<tr>
+<td>兴森科技</td>
+<td>S2布林带+ADX震荡过滤</td>
+<td>-20.7%</td>
+<td>-3.1%</td>
+<td>-52.9%</td>
+<td>25</td>
+<td>60%</td>
+<td>9.0</td>
+<td>12%</td>
+</tr>
+<tr>
+<td>兴森科技</td>
+<td>S3 RSI超买超卖</td>
+<td>-12.5%</td>
+<td>-1.8%</td>
+<td>-65.3%</td>
+<td>32</td>
+<td>53%</td>
+<td>12.7</td>
+<td>22%</td>
+</tr>
+<tr>
+<td>兴森科技</td>
+<td>S4 KDJ低位金叉</td>
+<td>-47.6%</td>
+<td>-8.3%</td>
+<td>-71.8%</td>
+<td>36</td>
+<td>39%</td>
+<td>19.8</td>
+<td>39%</td>
+</tr>
+<tr>
+<td>兴森科技</td>
+<td>S5箱体高抛低吸</td>
+<td>4.5%</td>
+<td>0.6%</td>
+<td>-48.8%</td>
+<td>38</td>
+<td>37%</td>
+<td>17.9</td>
+<td>38%</td>
+</tr>
+<tr>
+<td>兴森科技</td>
+<td>S6假跌破回归</td>
+<td>-2.8%</td>
+<td>-0.4%</td>
+<td>-51.5%</td>
+<td>36</td>
+<td>44%</td>
+<td>8.7</td>
+<td>17%</td>
+</tr>
+<tr>
+<td>依米康</td>
+<td><strong>一直持有</strong></td>
+<td>89.2%</td>
+<td>8.5%</td>
+<td>-67.7%</td>
+<td></td>
+<td></td>
+<td></td>
+<td>100%</td>
+</tr>
+<tr>
+<td>依米康</td>
+<td>S1布林带回归</td>
+<td>12.8%</td>
+<td>1.6%</td>
+<td>-58.6%</td>
+<td>32</td>
+<td>62%</td>
+<td>11.3</td>
+<td>19%</td>
+</tr>
+<tr>
+<td>依米康</td>
+<td>S2布林带+ADX震荡过滤</td>
+<td>60.2%</td>
+<td>6.2%</td>
+<td>-41.0%</td>
+<td>19</td>
+<td>74%</td>
+<td>10.9</td>
+<td>11%</td>
+</tr>
+<tr>
+<td>依米康</td>
+<td>S3 RSI超买超卖</td>
+<td>-13.2%</td>
+<td>-1.8%</td>
+<td>-50.8%</td>
+<td>23</td>
+<td>52%</td>
+<td>13.5</td>
+<td>16%</td>
+</tr>
+<tr>
+<td>依米康</td>
+<td>S4 KDJ低位金叉</td>
+<td>-43.6%</td>
+<td>-7.1%</td>
+<td>-66.7%</td>
+<td>31</td>
+<td>48%</td>
+<td>24.8</td>
+<td>41%</td>
+</tr>
+<tr>
+<td>依米康</td>
+<td>S5箱体高抛低吸</td>
+<td>46.4%</td>
+<td>5.0%</td>
+<td>-52.2%</td>
+<td>42</td>
+<td>40%</td>
+<td>20.9</td>
+<td>46%</td>
+</tr>
+<tr>
+<td>依米康</td>
+<td>S6假跌破回归</td>
+<td>96.4%</td>
+<td>9.1%</td>
+<td>-28.5%</td>
+<td>31</td>
+<td>42%</td>
+<td>11.8</td>
+<td>19%</td>
+</tr>
+<tr>
+<td>新金路</td>
+<td><strong>一直持有</strong></td>
+<td>7.0%</td>
+<td>0.9%</td>
+<td>-77.0%</td>
+<td></td>
+<td></td>
+<td></td>
+<td>100%</td>
+</tr>
+<tr>
+<td>新金路</td>
+<td>S1布林带回归</td>
+<td>-25.2%</td>
+<td>-3.8%</td>
+<td>-62.0%</td>
+<td>34</td>
+<td>59%</td>
+<td>12.9</td>
+<td>24%</td>
+</tr>
+<tr>
+<td>新金路</td>
+<td>S2布林带+ADX震荡过滤</td>
+<td>-47.6%</td>
+<td>-8.3%</td>
+<td>-68.5%</td>
+<td>25</td>
+<td>56%</td>
+<td>11.6</td>
+<td>16%</td>
+</tr>
+<tr>
+<td>新金路</td>
+<td>S3 RSI超买超卖</td>
+<td>94.7%</td>
+<td>9.4%</td>
+<td>-52.6%</td>
+<td>32</td>
+<td>62%</td>
+<td>16.0</td>
+<td>28%</td>
+</tr>
+<tr>
+<td>新金路</td>
+<td>S4 KDJ低位金叉</td>
+<td>157.9%</td>
+<td>13.6%</td>
+<td>-44.6%</td>
+<td>33</td>
+<td>61%</td>
+<td>26.3</td>
+<td>48%</td>
+</tr>
+<tr>
+<td>新金路</td>
+<td>S5箱体高抛低吸</td>
+<td>-52.6%</td>
+<td>-9.5%</td>
+<td>-69.6%</td>
+<td>40</td>
+<td>38%</td>
+<td>20.6</td>
+<td>46%</td>
+</tr>
+<tr>
+<td>新金路</td>
+<td>S6假跌破回归</td>
+<td>-22.1%</td>
+<td>-3.3%</td>
+<td>-56.0%</td>
+<td>27</td>
+<td>37%</td>
+<td>12.5</td>
+<td>19%</td>
+</tr>
+</tbody>
+</table></div>
+<h4>参数网格稳健性（2023+）：每格 = 该股该策略全部参数组合的「总收益中位数 / 赚钱组合占比 / 跑赢持有占比」</h4>
+<div class="panel scroll"><table>
+<thead>
+<tr>
+<th>策略(组合数)</th>
+<th>共达电声</th>
+<th>兴森科技</th>
+<th>依米康</th>
+<th>新金路</th>
+<th>四只合计</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S1布林带回归(9)</td>
+<td>+72% / 100% / 0%</td>
+<td>-35% / 22% / 0%</td>
+<td>-30% / 22% / 11%</td>
+<td>-3% / 44% / 22%</td>
+<td>-7% / 47% / 8%</td>
+</tr>
+<tr>
+<td>S2布林带+ADX震荡过滤(9)</td>
+<td>+13% / 78% / 0%</td>
+<td>+1% / 56% / 0%</td>
+<td>+11% / 56% / 56%</td>
+<td>-2% / 44% / 44%</td>
+<td>+3% / 58% / 25%</td>
+</tr>
+<tr>
+<td>S3 RSI超买超卖(18)</td>
+<td>+47% / 94% / 11%</td>
+<td>-10% / 44% / 0%</td>
+<td>-18% / 17% / 0%</td>
+<td>-42% / 6% / 0%</td>
+<td>-11% / 40% / 3%</td>
+</tr>
+<tr>
+<td>S4 KDJ低位金叉(12)</td>
+<td>+94% / 100% / 25%</td>
+<td>+118% / 100% / 50%</td>
+<td>+15% / 67% / 58%</td>
+<td>-24% / 0% / 0%</td>
+<td>+20% / 67% / 33%</td>
+</tr>
+<tr>
+<td>S5箱体高抛低吸(12)</td>
+<td>+16% / 67% / 8%</td>
+<td>-6% / 42% / 0%</td>
+<td>-29% / 33% / 33%</td>
+<td>+2% / 50% / 8%</td>
+<td>-2% / 48% / 12%</td>
+</tr>
+<tr>
+<td>S6假跌破回归(12)</td>
+<td>+56% / 100% / 33%</td>
+<td>+90% / 100% / 0%</td>
+<td>+15% / 58% / 58%</td>
+<td>+18% / 58% / 42%</td>
+<td>+37% / 79% / 33%</td>
+</tr>
+</tbody>
+</table></div>
+<h4>参数网格稳健性（2015-2022）：每格 = 该股该策略全部参数组合的「总收益中位数 / 赚钱组合占比 / 跑赢持有占比」</h4>
+<div class="panel scroll"><table>
+<thead>
+<tr>
+<th>策略(组合数)</th>
+<th>共达电声</th>
+<th>兴森科技</th>
+<th>依米康</th>
+<th>新金路</th>
+<th>四只合计</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S1布林带回归(9)</td>
+<td>+5% / 56% / 22%</td>
+<td>-23% / 44% / 0%</td>
+<td>+27% / 100% / 11%</td>
+<td>-18% / 22% / 22%</td>
+<td>+6% / 56% / 14%</td>
+</tr>
+<tr>
+<td>S2布林带+ADX震荡过滤(9)</td>
+<td>-11% / 44% / 22%</td>
+<td>-11% / 22% / 0%</td>
+<td>+59% / 100% / 33%</td>
+<td>-46% / 0% / 0%</td>
+<td>-11% / 42% / 14%</td>
+</tr>
+<tr>
+<td>S3 RSI超买超卖(18)</td>
+<td>+37% / 61% / 56%</td>
+<td>+7% / 50% / 0%</td>
+<td>+46% / 83% / 28%</td>
+<td>+28% / 72% / 72%</td>
+<td>+29% / 67% / 39%</td>
+</tr>
+<tr>
+<td>S4 KDJ低位金叉(12)</td>
+<td>-26% / 33% / 8%</td>
+<td>-48% / 8% / 0%</td>
+<td>-30% / 25% / 0%</td>
+<td>+57% / 83% / 83%</td>
+<td>-24% / 38% / 23%</td>
+</tr>
+<tr>
+<td>S5箱体高抛低吸(12)</td>
+<td>-34% / 0% / 0%</td>
+<td>-17% / 33% / 0%</td>
+<td>+25% / 92% / 17%</td>
+<td>-19% / 25% / 8%</td>
+<td>-17% / 38% / 6%</td>
+</tr>
+<tr>
+<td>S6假跌破回归(12)</td>
+<td>-36% / 0% / 0%</td>
+<td>+22% / 83% / 0%</td>
+<td>+269% / 100% / 92%</td>
+<td>+4% / 58% / 42%</td>
+<td>+15% / 60% / 33%</td>
+</tr>
+</tbody>
+</table></div>
+<h4>S6 假跌破回归：按箱体长度 N 分组（各股 4 个参数组合的总收益中位数）</h4>
+<div class="panel scroll"><table>
+<thead>
+<tr>
+<th>N</th>
+<th>时段</th>
+<th>共达电声</th>
+<th>兴森科技</th>
+<th>依米康</th>
+<th>新金路</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>20</td>
+<td>2023+</td>
+<td>+45%</td>
+<td>+70%</td>
+<td>-11%</td>
+<td>-38%</td>
+</tr>
+<tr>
+<td>20</td>
+<td>2015-22</td>
+<td>-40%</td>
+<td>+3%</td>
+<td>+162%</td>
+<td>-11%</td>
+</tr>
+<tr>
+<td>40</td>
+<td>2023+</td>
+<td>+50%</td>
+<td>+87%</td>
+<td>+27%</td>
+<td>+21%</td>
+</tr>
+<tr>
+<td>40</td>
+<td>2015-22</td>
+<td>-22%</td>
+<td>+73%</td>
+<td>+365%</td>
+<td>-2%</td>
+</tr>
+<tr>
+<td>60</td>
+<td>2023+</td>
+<td>+140%</td>
+<td>+106%</td>
+<td>+16%</td>
+<td>+35%</td>
+</tr>
+<tr>
+<td>60</td>
+<td>2015-22</td>
+<td>-43%</td>
+<td>+22%</td>
+<td>+269%</td>
+<td>+71%</td>
+</tr>
+<tr>
+<td>#### 止损和最长持有天数的敏感性（2023+，默认参数，四只股票总收益的中位数）</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<div class="panel scroll"><table>
+<thead>
+<tr>
+<th>策略</th>
+<th>止损6%/持有20天</th>
+<th>6%/40天</th>
+<th>10%/20天</th>
+<th><strong>10%/40天（默认）</strong></th>
+<th>15%/40天</th>
+<th>不止损/40天</th>
+<th>不止损/不限天数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S1 布林带</td>
+<td>-11%</td>
+<td>-12%</td>
+<td>-12%</td>
+<td>-15%</td>
+<td>+14%</td>
+<td>-6%</td>
+<td>-6%</td>
+</tr>
+<tr>
+<td>S2 布林带+ADX</td>
+<td>+28%</td>
+<td>+27%</td>
+<td>+5%</td>
+<td>+7%</td>
+<td>+19%</td>
+<td>+26%</td>
+<td>+26%</td>
+</tr>
+<tr>
+<td>S3 RSI</td>
+<td>-20%</td>
+<td>-26%</td>
+<td>-5%</td>
+<td>-6%</td>
+<td>+10%</td>
+<td>+13%</td>
+<td>+15%</td>
+</tr>
+<tr>
+<td>S4 KDJ</td>
+<td>+67%</td>
+<td>+70%</td>
+<td>+68%</td>
+<td>+18%</td>
+<td>+4%</td>
+<td>-20%</td>
+<td>-6%</td>
+</tr>
+<tr>
+<td>S5 箱体</td>
+<td>-4%</td>
+<td>+28%</td>
+<td>-8%</td>
+<td>+16%</td>
+<td>+16%</td>
+<td>+16%</td>
+<td>+46%</td>
+</tr>
+<tr>
+<td>S6 假跌破(N=20)</td>
+<td>0%</td>
+<td>-1%</td>
+<td>+1%</td>
+<td>-7%</td>
+<td>-9%</td>
+<td>-1%</td>
+<td>-1%</td>
+</tr>
+</tbody>
+</table></div>
+<p>止损和持有天数一改，S1、S3、S4 的结果正负就翻过来，说明这几种规则没有稳定的优势。</p>
+<h2>四、哪种行情有效、哪种失效（2023+，默认参数，4 只股票 × 16 个季度 = 64 个股票季度）</h2>
+<p>按当季「一直持有」的涨跌幅分三类：单边上涨（季涨 &gt;25%）14 个，单边下跌（季跌 &gt;15%）18 个，震荡 32 个。</p>
+<div class="panel scroll"><table>
+<thead>
+<tr>
+<th>行情</th>
+<th>一直持有 季均</th>
+<th>6 种策略 季均</th>
+<th>策略跑赢持有的比例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>单边上涨</td>
+<td>+60.4%</td>
+<td>+1.5% ~ +13.1%</td>
+<td>0% ~ 7%，几乎全输</td>
+</tr>
+<tr>
+<td>单边下跌</td>
+<td>-25.3%</td>
+<td>-4.8% ~ -10.9%</td>
+<td>83% ~ 100%，亏得少很多</td>
+</tr>
+<tr>
+<td>震荡</td>
+<td>+4.1%</td>
+<td>+2.2% ~ +6.3%</td>
+<td>38% ~ 53%，和持有差不多；只有 S5 箱体略好</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>按季度「走势效率」（净涨跌 ÷ 每天涨跌绝对值之和，越小越像来回拉锯）分组：效率 ≤0.1 的真震荡季度，策略平均每季比持有多 <strong>+2.3%</strong>，56% 的季度跑赢；效率 &gt;0.35 的单边季度，平均每季少赚约 90%。</li>
+<li>按<strong>买入当天的 ADX</strong>分组（6 种策略全部交易，共 432 笔）：ADX ≤20 时平均每笔 <strong>+3.0%</strong>，胜率 58%（175 笔）；ADX 在 20~30 之间时平均每笔 <strong>-2% ~ -4%</strong>，胜率只有约 30%。也就是说，趋势刚形成时去抄「超卖」，最容易接飞刀。</li>
+<li>结论：这些规则<strong>真正赚钱只在震荡市</strong>，而且赚得不多。它们的主要价值是<strong>单边下跌时空仓躲过去</strong>。代价是单边上涨（这几只股 2023 年后有几轮翻倍行情）基本踩空。</li>
+</ul>
+<h2>五、通俗总结</h2>
+<p><strong>1. 这 4 只股适不适合做区间震荡？总体不太适合，尤其不适合想靠它赚得比持有多。</strong>
+- 它们都是高波动小盘股/题材股（共达电声、兴森科技 2023 年后都翻过倍，新金路、依米康最大回撤 67%~74%）。走势是「长时间横盘或阴跌，再突然一波单边」，不是规整的箱体。
+- 2023 年以后，6 种规则、每只股 72 组参数里，能跑赢「一直持有」总收益的只有约 2~3 成。共达电声和兴森科技涨得多，所有震荡规则都跑不赢持有。
+- 震荡规则的优点是<strong>回撤小一半左右</strong>：持有的最大回撤 57%~74%，策略大多在 20%~45%。它们只有 10%~40% 的时间拿着股票。
+- 分股票看：<strong>依米康、新金路</strong>（2023 年后基本是大起大落、最后没怎么涨）用震荡规则相对有意义，部分规则跑赢持有，回撤也小很多。<strong>共达电声、兴森科技</strong>更像趋势股，做震荡会错过主升浪。</p>
+<p><strong>2. 如果一定要做，推荐哪种规则？首选 S6「假跌破回归」，箱体用长一点的 40~60 日；次选 S2「布林带 + ADX&lt;20 过滤」。</strong>
+- S6（N=40~60）：最近 40~60 个交易日的最低点被收盘跌破后，三五天内又收回来就买；回到箱体中轴（或 80% 位置）卖；再跌破这次的最低点就止损。2023 年以后，N=60 的 16 组参数（4 只股 × 4 组）里 15 组赚钱，单只股票总收益约 -6% ~ +147%，最大回撤大多 20%~35%（持有是 57%~74%），比 N=20 的短箱体稳定得多。两个时段里 N=40/60 大多好于 N=20（例外是共达电声 2015-22，N 取多少都亏）。
+- S2（ADX&lt;20）：只在 ADX 低于 20、确认没有趋势时才抄布林带下轨，回到中轨就走。胜率 60%~75%，平均只拿 7~11 天，最大回撤只有 15%~25%，但总收益一般（2023 年后 -22% ~ +44%）。它适合当「低风险小波段」，赚得不多。
+- <strong>不推荐</strong>：S1 纯布林带、S3 纯 RSI、S5 箱体。参数一变正负就翻，2023 年后中位数在 0 附近或为负。S4 KDJ 在 2023 年后看着不错（中位数 +20%），但 2015-2022 是 -24%，新金路上 12 组参数全亏，换个时段就失效，属于运气。</p>
+<p><strong>3. 风险在哪？</strong>
+- <strong>单边下跌失效</strong>：S6 在共达电声 2015-2022（从高位一路阴跌约 80%）上 12 组全亏，最大回撤约 70%。「跌破又收回」在熊市里会一次次是假的。建议再加一层大势/个股趋势过滤（例如股价在 120 日线下方且 120 日线向下时不做）。这一层本次没有测。
+- <strong>单边上涨踩空</strong>：卖在中轴或上沿后，股票可能直接翻倍，规则不会追回去。
+- <strong>样本小</strong>：2023 年以后每只股、每种规则只有约 10~25 笔交易，几笔大赚大亏就能改变结论。所以上面给的都是「参数整组的中位数」，而不是最好的一组，也不能当作确定性的收益预期。
+- <strong>跳空风险</strong>：止损按收盘价判断、次日开盘执行。题材股遇到利空连续跌停时，实际亏损会远超 10%（回测已处理跌停开盘卖不出、顺延，但真实冲击可能更大）。
+- <strong>未覆盖的部分</strong>：没有处理 ST 期间 5% 涨跌幅（这几只股在测试时段内按 10%/20% 处理）；满仓单票，没有分散；涨停开盘买不进按信号作废处理。</p>
+<p>参考资料（规则来源）：
+- 布林带 + RSI 均值回归，只在 ADX&lt;20、Choppiness&gt;61.8 的震荡期使用：https://www.quantum-algo.com/zh/blog/guides/bollinger-bands-rsi-strategy/
+- 《Mechanical Trading Systems》中用 ADX 过滤的布林带均值回归（收盘破下轨且 ADX(9)&lt;20）：https://www.oreilly.com/library/view/mechanical-trading-systems/9780471730972/chapter04-sec007.html
+- TradingView 震荡/布林带开源脚本示例（收盘确认信号、ATR 止损等工程做法）：https://cn.tradingview.com/script/5faCztjr</p>
+<blockquote>
+<p>补充：2026 年 8—11 月的单独测算见同文件夹「区间震荡策略回测_2026年8-11月.md」。</p>
+</blockquote></article>
+<style>.md{display:grid;gap:12px;min-width:0} .md h1{font-size:30px} .md h2{margin-top:18px} .md p,.md li{color:var(--ink-2);max-width:60em}
+.md td,.md th{white-space:normal;text-align:left;min-width:4em} .md code{font-family:var(--f-mono);font-size:13px;background:var(--chip);padding:0 4px;border-radius:4px}</style></main>
+<footer class="foot"><div class="wrap-f">理论研究 · 用数据检验市场说法 · 仅供研究参考，不构成投资建议</div></footer>
+</body></html>

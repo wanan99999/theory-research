@@ -1,0 +1,118 @@
+# 理论研究站点生成：studies.py → index.html + reports/<slug>.html（摘要页/Markdown 报告页）+ files/ 附件 + studies.json
+import os, re, shutil, json, html, datetime
+import markdown
+from studies import STUDIES, CATS
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+E = html.escape
+VER = datetime.datetime.now().strftime("%Y%m%d%H%M")
+PILL = {"成立": "good", "部分成立": "warn", "不成立": "bad"}
+FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
+         '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&family=Noto+Sans+SC:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">')
+
+
+def page(title, body, depth=0, desc=""):
+    pre = "../" * depth
+    return f"""<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{E(title)}</title><meta name="description" content="{E(desc)}">
+{FONTS}<link rel="stylesheet" href="{pre}assets/site.css?v={VER}">
+</head><body>
+<header class="top"><div class="bar"><a class="brand" href="{pre}index.html">理论研究</a>
+<nav><a href="{pre}index.html#index">指数与大盘</a><a href="{pre}index.html#stock">个股规律</a><a href="{pre}index.html#sector">行业与板块</a></nav></div></header>
+<main class="wrap">{body}</main>
+<footer class="foot"><div class="wrap-f">理论研究 · 用数据检验市场说法 · 仅供研究参考，不构成投资建议</div></footer>
+</body></html>"""
+
+
+def copy_files(st):
+    out = []
+    for label, src in st.get("files", []):
+        if not os.path.exists(src):
+            print("  缺文件", src); continue
+        d = os.path.join(ROOT, "files", st["slug"]); os.makedirs(d, exist_ok=True)
+        dst = os.path.join(d, os.path.basename(src))
+        if not os.path.exists(dst) or os.path.getmtime(dst) < os.path.getmtime(src):
+            shutil.copy2(src, dst)
+        out.append((label, f"files/{st['slug']}/{os.path.basename(src)}", os.path.getsize(src)))
+    return out
+
+
+def clean_md(t):
+    # 去掉本机路径（含用户名的临时目录等），只保留研究内容
+    lines = [l for l in t.splitlines() if not re.search(r"[A-Za-z]:\\\\?Users|scratchpad|AppData", l)]
+    t = "\n".join(lines)
+    return re.sub(r"[（(]?[A-Za-z]:\\[^\s，。；）)|]*[）)]?", "", t)
+
+
+def size(n):
+    return f"{n/1024/1024:.1f} MB" if n > 1024 * 1024 else f"{n/1024:.0f} KB"
+
+
+def summary_page(st, files):
+    pre = "../"
+    fl = "".join(f'<li><a href="{pre}{u}">{E(l)}</a> <span class="note" style="display:inline">· {size(n)}</span></li>' for l, u, n in files)
+    fl += "".join(f'<li><a href="{u}" target="_blank" rel="noopener">{E(l)}</a></li>' for l, u in st.get("links", []))
+    fl += "".join(f'<li><a href="{st["slug"]}-{i+1}.html">{E(l)}</a></li>' for i, (l, _) in enumerate(st.get("md", [])))
+    fnd = "".join(f"<li>{x}</li>" for x in st.get("findings", []))
+    mth = "".join(f"<li>{E(x)}</li>" for x in st.get("method", []))
+    body = f"""
+<header class="hero"><div class="eyebrow">理论研究 · {dict(CATS)[st['cat']]} · {st['date']}</div>
+<h1>{E(st['title'])}</h1>
+<p class="answer"><span class="pill {PILL[st['verdict']]}" style="font-size:13px;vertical-align:2px">{st['verdict']}</span> {E(st['concl'])}</p>
+<div class="meta">{''.join(f'<span>{E(t)}</span>' for t in st['tags'])}{f'<span>{E(st["period"])}</span>' if st.get('period') else ''}</div></header>
+{f'<section><div class="sec-head"><div class="no">01</div><h2>主要发现</h2></div><ol class="findings">{fnd}</ol></section>' if fnd else ''}
+{f'<section><div class="sec-head"><div class="no">02</div><h2>口径</h2></div><ul class="findings">{mth}</ul></section>' if mth else ''}
+{f'<section><div class="sec-head"><div class="no">03</div><h2>完整报告与数据</h2></div><ul class="findings">{fl}</ul></section>' if fl else ''}
+"""
+    return page(st["title"] + " · 理论研究", body, 1, st["concl"])
+
+
+def md_page(st, i, label, src):
+    t = clean_md(open(src, encoding="utf-8").read())
+    h = markdown.markdown(t, extensions=["tables", "fenced_code", "sane_lists"])
+    h = h.replace("<table>", '<div class="panel scroll"><table>').replace("</table>", "</table></div>")
+    body = f"""<p class="note"><a href="{st['slug']}.html">← {E(st['title'])}</a></p>
+<article class="md">{h}</article>
+<style>.md{{display:grid;gap:12px;min-width:0}} .md h1{{font-size:30px}} .md h2{{margin-top:18px}} .md p,.md li{{color:var(--ink-2);max-width:60em}}
+.md td,.md th{{white-space:normal;text-align:left;min-width:4em}} .md code{{font-family:var(--f-mono);font-size:13px;background:var(--chip);padding:0 4px;border-radius:4px}}</style>"""
+    return page(f"{label} · {st['title']}", body, 1)
+
+
+def card(st):
+    href = st.get("report") or f"reports/{st['slug']}.html"
+    return f"""<a class="card" href="{href}">
+<div class="tags"><span class="pill {PILL[st['verdict']]}">{st['verdict']}</span>{''.join(f'<span>{E(t)}</span>' for t in st['tags'][:4])}</div>
+<h3>{E(st['title'])}</h3><p class="concl">{E(st['concl'])}</p>
+<div class="ft"><span class="num">{st['date']}</span><span>阅读 →</span></div></a>"""
+
+
+def main():
+    os.makedirs(os.path.join(ROOT, "reports"), exist_ok=True)
+    meta = []
+    for st in STUDIES:
+        files = copy_files(st)
+        if not st.get("report"):
+            open(os.path.join(ROOT, "reports", st["slug"] + ".html"), "w", encoding="utf-8").write(summary_page(st, files))
+        for i, (label, src) in enumerate(st.get("md", [])):
+            open(os.path.join(ROOT, "reports", f"{st['slug']}-{i+1}.html"), "w", encoding="utf-8").write(md_page(st, i, label, src))
+        meta.append({k: st[k] for k in ["slug", "cat", "date", "verdict", "title", "concl", "tags"]} |
+                    {"url": st.get("report") or f"reports/{st['slug']}.html"})
+    groups = ""
+    for c, name in CATS:
+        items = sorted([s for s in STUDIES if s["cat"] == c], key=lambda s: s["date"], reverse=True)
+        groups += f'<section id="{c}"><div class="group-h"><h2>{name}</h2><small>{len(items)} 项</small></div><div class="cards">{"".join(card(s) for s in items)}</div></section>'
+    latest = max(s["date"] for s in STUDIES)
+    cnt = {v: sum(1 for s in STUDIES if s["verdict"] == v) for v in PILL}
+    body = f"""<header class="intro"><h1>理论研究</h1>
+<p class="lede">把市场上常听到的说法——「央行放水后要跌」「大跌后会反弹」「金叉买入」「越跌越买」——用 A 股历史数据逐一检验。主结论看 2023 年以来，更早的数据只作参考。</p>
+<div class="legend"><span class="num">{len(STUDIES)} 项研究</span>{''.join(f'<span><span class="pill {PILL[v]}">{v}</span> {n}</span>' for v, n in cnt.items() if n)}<span>最近更新 <span class="num">{latest}</span></span></div></header>
+{groups}"""
+    open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8").write(page("理论研究", body, 0, "用 A 股历史数据检验常见市场说法"))
+    json.dump({"updated": latest, "items": sorted(meta, key=lambda s: s["date"], reverse=True)},
+              open(os.path.join(ROOT, "studies.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print("built", len(STUDIES))
+
+
+if __name__ == "__main__":
+    main()

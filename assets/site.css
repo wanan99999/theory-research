@@ -1,0 +1,92 @@
+/* 理论研究 —— 单栏长报告，结论先行；颜色全部走 token，深色模式单独取值；A股惯例 红涨绿跌 */
+:root {
+  --bg: #f6f7f9; --surface: #ffffff; --ink: #14171c; --ink-2: #4d535c; --ink-3: #7b828c;
+  --rule: #e3e6ea; --grid: #eceef1; --chip: #edf1f6;
+  --accent: #2a78d6; --accent-bg: rgba(42,120,214,.10); --base: #8b8f96; --on-strong: #ffffff;
+  --up: #d03b3b; --down: #1f8a5b;
+  --good: #1f8a5b; --warn: #b07800; --bad: #d03b3b;
+  --good-bg: rgba(31,138,91,.10); --warn-bg: rgba(250,178,25,.16); --bad-bg: rgba(208,59,59,.10);
+  --hero: #16202e; --hero-ink: #f2f5f8; --hero-ink-2: #b7c2cf;
+  --f-display: "Noto Serif SC", "Songti SC", "SimSun", serif;
+  --f-body: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121417; --surface: #1a1d21; --ink: #eef0f2; --ink-2: #b9bec6; --ink-3: #8a919b;
+  --rule: #2c3036; --grid: #262a2f; --chip: #23282e;
+  --accent: #4b93ea; --accent-bg: rgba(75,147,234,.14); --base: #9a9ea5;
+  --up: #e66767; --down: #3cb983; --good: #3cb983; --warn: #f0b429; --bad: #e66767;
+  --good-bg: rgba(60,185,131,.14); --warn-bg: rgba(240,180,41,.14); --bad-bg: rgba(230,103,103,.14);
+  --hero: #1b2633; color-scheme: dark } }
+* { box-sizing: border-box }
+html { scroll-padding-top: 64px }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.7 }
+a { color: var(--accent); text-decoration: none } a:hover { text-decoration: underline }
+.top { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--rule) }
+.bar { max-width: 1080px; margin: 0 auto; padding: 10px max(16px, env(safe-area-inset-left, 0px)); display: flex; align-items: center; gap: 20px; flex-wrap: wrap }
+.brand { font-family: var(--f-display); font-weight: 700; font-size: 18px; color: var(--ink) } .brand:hover { text-decoration: none }
+.bar nav { display: flex; gap: 16px; flex-wrap: wrap; font-size: 14px } .bar nav a { color: var(--ink-2) }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 32px max(16px, env(safe-area-inset-left, 0px)) 64px; display: grid; gap: 40px; min-width: 0 }
+.foot { border-top: 1px solid var(--rule); color: var(--ink-3); font-size: 12.5px } .wrap-f { max-width: 1080px; margin: 0 auto; padding: 20px 16px }
+h1 { font-family: var(--f-display); font-size: clamp(28px, 4.4vw, 40px); line-height: 1.25; margin: 0; text-wrap: balance }
+h2 { font-family: var(--f-display); font-size: 22px; line-height: 1.35; margin: 0; text-wrap: balance }
+h3 { font-size: 16px; margin: 0 }
+.num, .mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums }
+.up { color: var(--up) } .down { color: var(--down) }
+/* 报告首屏：深色标题栏 + 一句话结论 + KPI */
+.hero { background: var(--hero); color: var(--hero-ink); border-radius: 14px; padding: 28px 28px 24px; display: grid; gap: 14px }
+.hero .eyebrow { font-size: 12px; letter-spacing: .12em; color: var(--hero-ink-2) }
+.hero h1 { color: var(--hero-ink) }
+.hero .answer { font-size: 18px; line-height: 1.6; margin: 0; max-width: 46em } .hero .answer b { color: #ffd479 }
+.hero .meta { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12.5px; color: var(--hero-ink-2) }
+.hero .meta span { background: rgba(255,255,255,.08); padding: 3px 10px; border-radius: 999px }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px }
+.kpi { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 4px; align-content: start }
+.kpi .k { font-size: 12.5px; color: var(--ink-3) } .kpi .v { font-family: var(--f-mono); font-size: 26px; line-height: 1.15; font-variant-numeric: tabular-nums }
+.kpi .s { font-size: 12.5px; color: var(--ink-2) }
+section { display: grid; gap: 14px; min-width: 0 }
+.sec-head { display: grid; gap: 6px }
+.sec-head .no { font-family: var(--f-mono); font-size: 13px; color: var(--accent) }
+.sec-head p { margin: 0; color: var(--ink-2); max-width: 52em }
+.panel { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 18px; min-width: 0 }
+.keybox { background: var(--accent-bg); border-radius: 10px; padding: 12px 16px; display: grid; gap: 4px; max-width: 60em }
+.keybox b { color: var(--ink) } .keybox p { margin: 0; color: var(--ink-2) }
+.findings { margin: 0; padding-left: 1.4em; display: grid; gap: 8px; color: var(--ink-2); max-width: 56em } .findings b { color: var(--ink) }
+.pill { font-size: 12px; font-weight: 500; padding: 1px 9px; border-radius: 999px; white-space: nowrap; display: inline-block }
+.pill.good { color: var(--good); background: var(--good-bg) } .pill.warn { color: var(--warn); background: var(--warn-bg) } .pill.bad { color: var(--bad); background: var(--bad-bg) }
+.pill.neu { color: var(--ink-2); background: var(--chip) }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12.5px; color: var(--ink-2); align-items: center }
+.sw { display: inline-block; width: 14px; height: 10px; border-radius: 2px; vertical-align: -1px; margin-right: 6px }
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; background: var(--surface); flex-wrap: wrap }
+.seg button { font: inherit; font-size: 13px; padding: 5px 12px; border: 0; background: transparent; color: var(--ink-2); cursor: pointer }
+.seg button + button { border-left: 1px solid var(--rule) }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-strong) }
+.toolbar { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between }
+svg { display: block; width: 100%; height: auto; overflow: visible }
+svg text { fill: var(--ink-3); font-family: var(--f-body); font-size: 11px }
+svg .lbl { fill: var(--ink-2) } svg .strong { fill: var(--ink); font-weight: 500 } svg .mono { font-family: var(--f-mono) }
+.gridline { stroke: var(--grid); stroke-width: 1 } .axis { stroke: var(--rule); stroke-width: 1 }
+.scroll { overflow-x: auto; -webkit-overflow-scrolling: touch }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px }
+th, td { padding: 8px 10px; border-bottom: 1px solid var(--rule); text-align: right; white-space: nowrap }
+th { font-weight: 500; color: var(--ink-2); font-size: 12.5px; background: var(--chip) }
+th:first-child, td:first-child { text-align: left }
+td.wrap-cell { white-space: normal; text-align: left; min-width: 16em; color: var(--ink-2) }
+td.hot { background: var(--bad-bg) } td.cool { background: var(--good-bg) }
+.tip { position: fixed; pointer-events: none; z-index: 20; background: var(--surface); color: var(--ink); border: 1px solid var(--rule);
+  box-shadow: 0 6px 20px rgba(0,0,0,.12); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; line-height: 1.5; min-width: 160px; display: none }
+.tip .t { color: var(--ink-3); font-size: 11.5px } .tip .r { display: flex; justify-content: space-between; gap: 14px } .tip .r b { font-family: var(--f-mono); font-weight: 500 }
+.note { font-size: 13px; color: var(--ink-3); margin: 0; max-width: 60em }
+/* 首页卡片 */
+.intro { display: grid; gap: 12px }
+.lede { font-size: 16.5px; color: var(--ink-2); margin: 0; max-width: 46em }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px }
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 16px 18px; display: grid; gap: 8px; align-content: start; color: var(--ink) }
+.card:hover { border-color: var(--accent); text-decoration: none }
+.card .tags { display: flex; flex-wrap: wrap; gap: 6px } .card .tags span { font-size: 12px; background: var(--chip); color: var(--ink-2); padding: 1px 8px; border-radius: 999px }
+.card h3 { font-family: var(--f-display); font-size: 18px; line-height: 1.4 }
+.card .concl { font-size: 14px; color: var(--ink-2); margin: 0 }
+.card .ft { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--ink-3); flex-wrap: wrap }
+.card .ft .links { display: flex; gap: 10px }
+.group-h { display: flex; align-items: baseline; gap: 10px } .group-h small { color: var(--ink-3); font-size: 13px }
+@media (max-width: 560px) { .wrap { gap: 32px; padding-top: 20px } .hero { padding: 20px 16px; border-radius: 10px } .hero .answer { font-size: 16px } .panel { padding: 12px } .cards { grid-template-columns: minmax(0, 1fr) } }
