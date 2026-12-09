@@ -18,7 +18,7 @@ def page(title, body, depth=0, desc=""):
 <title>{E(title)}</title><meta name="description" content="{E(desc)}">
 {FONTS}<link rel="stylesheet" href="{pre}assets/site.css?v={VER}">
 </head><body>
-<header class="top"><div class="bar"><a class="brand" href="{pre}index.html">理论研究</a>
+<header class="top"><div class="bar"><a class="hub" href="https://wanan99999.github.io/strategy-hub/" title="返回策略汇总">← 策略汇总</a><a class="brand" href="{pre}index.html">理论研究</a>
 <nav><a href="{pre}index.html#index">指数与大盘</a><a href="{pre}index.html#stock">个股规律</a><a href="{pre}index.html#sector">行业与板块</a></nav></div></header>
 <main class="wrap">{body}</main>
 <footer class="foot"><div class="wrap-f">理论研究 · 用数据检验市场说法 · 仅供研究参考，不构成投资建议</div></footer>

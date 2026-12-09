@@ -90,3 +90,4 @@ td.hot { background: var(--bad-bg) } td.cool { background: var(--good-bg) }
 .card .ft .links { display: flex; gap: 10px }
 .group-h { display: flex; align-items: baseline; gap: 10px } .group-h small { color: var(--ink-3); font-size: 13px }
 @media (max-width: 560px) { .wrap { gap: 32px; padding-top: 20px } .hero { padding: 20px 16px; border-radius: 10px } .hero .answer { font-size: 16px } .panel { padding: 12px } .cards { grid-template-columns: minmax(0, 1fr) } }
+.hub { font-size: 13px; color: var(--ink-2); border: 1px solid var(--rule); border-radius: 999px; padding: 3px 10px; white-space: nowrap; text-decoration: none } .hub:hover { color: var(--ink); border-color: var(--ink-3) }
