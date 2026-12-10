@@ -34,7 +34,7 @@ def br_row(lab, b):
 def spec():
     P, Q, by, bd, win = R["pre"]["main"], R["post"]["main"], R["by"], R["base_day"], R["window"]
     L, S = by[LK], by[SK]
-    L_ = pd.DataFrame(R["list"]); L_["long"] = L_.name.isin(["春节", "国庆"])
+    LA = pd.DataFrame(R["list"]); L_ = LA[~LA.excl].copy(); L_["long"] = L_.name.isin(["春节", "国庆"])
     med = {k: g[["pre_sh000001", "pre_sz399006", "post_sh000001", "post_sz399006", "pre_r", "post_r"]].median() for k, g in L_.groupby("long")}
     sp = S["pre"]; scy = sp["idx"]["sz399006"]; ssh = sp["idx"]["sh000001"]
     n_sdown = int((L_[~L_.long].pre_sz399006 < 0).sum()); n_s = int((~L_.long).sum())
@@ -52,16 +52,16 @@ def spec():
             ext.append({"上证平均": f(o["idx"]["sh000001"]["mean"]), "上证上涨概率": f"{o['idx']['sh000001']['up']:.0f}%",
                         "创业板指平均": f(o["idx"]["sz399006"]["mean"]), "创业板指上涨概率": f"{o['idx']['sz399006']['up']:.0f}%", "次数": o["breadth"]["ev"]["n"]})
     core = dict(h="节前最后一天、节后第一天的上涨家数占比", blocks=[("chart", "core", dict(
-        type="bar", title="上涨家数占比：短假节前明显偏低，长假前后偏高（虚线 = 平时）", unit="pct", d=1, labels=True, bw=56,
+        type="bar", title="上涨家数占比：短假节前偏低，长假前后和平时差别不大（虚线 = 平时）", unit="pct", d=1, labels=True, bw=56,
         cats=[x[0] for x in g], series=[dict(name="上涨家数占比", values=vals, colors=cols)], baseLine=bd["ratio"], baseLabel=f"平时 {bd['ratio']:.1f}%", extra=[ext]))],
-        key=f"<b>短假节前最弱，长假前后偏强。</b>短假节前最后一天上涨家数占比 {sp['breadth']['ev']['ratio']:.0f}%，创业板指 {n_s} 次里 {n_sdown} 次下跌；长假节前、节后上涨家数占比分别 {L['pre']['breadth']['ev']['ratio']:.0f}%、{L['post']['breadth']['ev']['ratio']:.0f}%。",
-        src=f"数据：2023-01 至 {asof} 共 {n_h} 个节假日（长假 = 春节、国庆，{int(L_.long.sum())} 次；短假 = 元旦、清明、劳动节、端午、中秋，{n_s} 次），对比同期其余交易日；悬停看指数涨跌。{SRC}")
+        key=f"<b>短假节前最弱，长假前后没有明显规律。</b>短假节前最后一天上涨家数占比 {sp['breadth']['ev']['ratio']:.0f}%，创业板指 {n_s} 次里 {n_sdown} 次下跌；长假节前、节后上涨家数占比 {L['pre']['breadth']['ev']['ratio']:.0f}%、{L['post']['breadth']['ev']['ratio']:.0f}%，略高于平时但不显著（p = {L['pre']['breadth']['p']:.2f}、{L['post']['breadth']['p']:.2f}）。已剔除 2024 年国庆。",
+        src=f"数据：2023-01 至 {asof} 共 {n_h} 个节假日（长假 = 春节、国庆，{int(L_.long.sum())} 次；短假 = 元旦、清明、劳动节、端午、中秋，{n_s} 次），已剔除 2024 年国庆（政策大利好冲击），对比同期其余交易日；悬停看指数涨跌。{SRC}")
 
     kpis = [
         dict(k="短假节前最后一天 · 创业板指上涨概率", v=f"{scy['up']:.0f}%", s=f"平时 {scy['b_up']:.0f}%，平均 {f(scy['mean'])}（p = {scy['p']:.3f}）", cls="down"),
         dict(k="短假节前最后一天 · 上涨家数占比", v=f"{sp['breadth']['ev']['ratio']:.0f}%", s=f"平时 {sp['breadth']['base']['ratio']:.0f}%，{sp['breadth']['ev']['weak']:.0f}% 的日子跌多涨少", cls="down"),
-        dict(k="长假节前最后一天 · 上证上涨概率", v=f"{L['pre']['idx']['sh000001']['up']:.0f}%", s=f"平时 {L['pre']['idx']['sh000001']['b_up']:.0f}%，中位数 {f(med[True]['pre_sh000001'])}", cls="up"),
-        dict(k="长假节后第一天 · 上涨家数占比", v=f"{L['post']['breadth']['ev']['ratio']:.0f}%", s=f"平时 {L['post']['breadth']['base']['ratio']:.0f}%（p = {L['post']['breadth']['p']:.3f}）", cls="up"),
+        dict(k="长假节前最后一天 · 上证平均", v=f(L['pre']['idx']['sh000001']['mean']), s=f"上涨概率 {L['pre']['idx']['sh000001']['up']:.0f}%，只有 {L['pre']['idx']['sh000001']['n']} 次，不显著（p = {L['pre']['idx']['sh000001']['p']:.2f}）"),
+        dict(k="长假节后第一天 · 上涨家数占比", v=f"{L['post']['breadth']['ev']['ratio']:.0f}%", s=f"平时 {L['post']['breadth']['base']['ratio']:.0f}%，不显著（p = {L['post']['breadth']['p']:.2f}）"),
         dict(k="全部节后第一天 · 上证上涨概率", v=f"{Q['idx']['sh000001']['up']:.0f}%", s=f"平时 {Q['idx']['sh000001']['b_up']:.0f}%，平均只 {f(Q['idx']['sh000001']['mean'])}，不显著"),
     ]
 
@@ -74,15 +74,16 @@ def spec():
     method = [("样本", f"主结论：2023-01 至 {asof}，{n_h} 个节假日；参考：2015~2022 年。三大指数 = 上证指数、创业板指、科创综指（2025 年 1 月正式发布，2020 年起用回溯数据）。"),
               ("节假日", "两个相邻交易日之间有工作日休市，就算一个节假日；按休市日期归为春节、国庆、劳动节、元旦、清明、端午、中秋。"),
               ("长假 / 短假", "长假 = 春节、国庆（休市 7 天以上）；短假 = 其余节日（含劳动节）。"),
+              ("剔除 2024 年国庆", "2024-09-24 起国家密集出台稳市场大利好，国庆前最后一天上证 +8.06%、节后第一天 +4.59%，是政策冲击而不是节日效应，所以这次国庆不计入；2024-09-24 至 10-14 的交易日也不算进「平时」。"),
               ("节前最后一天 / 节后第一天", "休市前最后一个交易日 / 休市后第一个交易日。"),
               ("上涨 / 下跌家数", "全部 A 股当天前复权涨跌 > 0 记上涨、< 0 记下跌；上涨家数占比 = 上涨 ÷（上涨 + 下跌）。家数从 2021-11 开始，只含现在仍上市的股票。"),
               ("对照", "平时 = 同时期所有不是节前最后一天、节后第一天的交易日。大跌 = 当天跌超 1%。"),
-              ("显著性", "Mann-Whitney 检验，p < 0.05 视为显著，红底标出。长假只有 8 次，结论以方向为主。")]
+              ("显著性", "Mann-Whitney 检验，p < 0.05 视为显著，红底标出。长假只有 7 次，结论以方向为主。")]
 
     s1 = dict(id="q1", blocks=[("table", idx_table(P, "节前")),
                                ("table", table(["", "天数", "平均上涨家数", "平均下跌家数", "上涨家数占比", "跌多于涨的天数", "个股涨跌中位数"],
                                                [br_row("平时", P["breadth"]["base"]), br_row("节前最后一天", P["breadth"]["ev"])], right=(1, 2, 3, 4, 5, 6)))],
-              key=f"<b>全部节日放在一起，节前最后一天只有创业板指偏弱。</b>上证平均 {f(P['idx']['sh000001']['mean'])}，看不出持币；创业板指上涨概率 {P['idx']['sz399006']['up']:.0f}%（平时 {P['idx']['sz399006']['b_up']:.0f}%），大跌概率 {P['idx']['sz399006']['big']:.0f}%（平时 {P['idx']['sz399006']['b_big']:.0f}%），p = {P['idx']['sz399006']['p']:.3f}。上涨家数占比 {P['breadth']['ev']['ratio']:.0f}%，和平时差不多。",
+              key=f"<b>全部节日放在一起，节前最后一天创业板指明显偏弱。</b>创业板指上涨概率 {P['idx']['sz399006']['up']:.0f}%（平时 {P['idx']['sz399006']['b_up']:.0f}%），大跌概率 {P['idx']['sz399006']['big']:.0f}%（平时 {P['idx']['sz399006']['b_big']:.0f}%），p = {P['idx']['sz399006']['p']:.3f}；上证平均 {f(P['idx']['sh000001']['mean'])}、科创综指 {f(P['idx']['sh000680']['mean'])}，都不显著。上涨家数占比 {P['breadth']['ev']['ratio']:.0f}%，略低于平时。",
               src=f"数据：2023-01 至 {asof}，{P['idx']['sh000001']['n']} 个节前最后一天 vs 其余交易日。{SRC}")
 
     def lv(o, k):
@@ -97,14 +98,14 @@ def spec():
         ("table", table(["", "天数", "平均上涨家数", "平均下跌家数", "上涨家数占比", "跌多于涨的天数", "个股涨跌中位数"],
                         [br_row("平时", S["pre"]["breadth"]["base"]), br_row("短假节前最后一天", S["pre"]["breadth"]["ev"]), br_row("长假节前最后一天", L["pre"]["breadth"]["ev"])], right=(1, 2, 3, 4, 5, 6),
                         hot={(1, 4): "cool", (2, 4): "hot"}))],
-        key=f"<b>持币过节只出现在短假前。</b>短假节前最后一天创业板指上涨概率 {scy['up']:.0f}%（p = {scy['p']:.3f}）、上证 {ssh['up']:.0f}%（p = {ssh['p']:.3f}），科创综指 {S['pre']['idx']['sh000680']['up']:.0f}%（p = {S['pre']['idx']['sh000680']['p']:.3f}）不明显，上涨家数占比 {sp['breadth']['ev']['ratio']:.0f}%。长假节前反而偏涨：上证上涨概率 {L['pre']['idx']['sh000001']['up']:.0f}%，中位数 {f(med[True]['pre_sh000001'])}；平均值被 2024-09-30（国庆前 +8.06%）放大。",
+        key=f"<b>持币过节只出现在短假前。</b>短假节前最后一天创业板指上涨概率 {scy['up']:.0f}%（p = {scy['p']:.3f}）、上证 {ssh['up']:.0f}%（p = {ssh['p']:.3f}），科创综指 {S['pre']['idx']['sh000680']['up']:.0f}%（p = {S['pre']['idx']['sh000680']['p']:.3f}）不明显，上涨家数占比 {sp['breadth']['ev']['ratio']:.0f}%。长假节前不弱：上证平均 {f(L['pre']['idx']['sh000001']['mean'])}、创业板指 {f(L['pre']['idx']['sz399006']['mean'])}，都不显著。剔除 2024 年国庆前，长假节前看起来明显偏涨，那是政策利好带来的。",
         src=f"数据：2023-01 至 {asof}，短假 {n_s} 次、长假 {int(L_.long.sum())} 次。{SRC}")
 
     s3 = dict(id="q3", blocks=[("table", idx_table(Q, "节后")), ("table", idx_table(L["post"], "长假节后")),
                                ("table", table(["", "天数", "平均上涨家数", "平均下跌家数", "上涨家数占比", "跌多于涨的天数", "个股涨跌中位数"],
                                                [br_row("平时", Q["breadth"]["base"]), br_row("全部节后第一天", Q["breadth"]["ev"]), br_row("长假节后第一天", L["post"]["breadth"]["ev"]), br_row("短假节后第一天", S["post"]["breadth"]["ev"])],
                                                right=(1, 2, 3, 4, 5, 6)))],
-              key=f"<b>节后第一天略偏涨，但不显著。</b>全部节后第一天上证上涨概率 {Q['idx']['sh000001']['up']:.0f}%（平时 {Q['idx']['sh000001']['b_up']:.0f}%），平均只 {f(Q['idx']['sh000001']['mean'])}；长假节后上涨家数占比 {L['post']['breadth']['ev']['ratio']:.0f}%（p = {L['post']['breadth']['p']:.3f}），方向偏涨但次数太少。短假节后和平时一样。",
+              key=f"<b>节后第一天没有红包行情。</b>全部节后第一天上证上涨概率 {Q['idx']['sh000001']['up']:.0f}%（平时 {Q['idx']['sh000001']['b_up']:.0f}%），但平均 {f(Q['idx']['sh000001']['mean'])}，创业板指平均 {f(Q['idx']['sz399006']['mean'])}；长假节后上涨家数占比 {L['post']['breadth']['ev']['ratio']:.0f}%（p = {L['post']['breadth']['p']:.2f}），也不显著。短假节后和平时一样。",
               src=f"数据：2023-01 至 {asof}，{Q['idx']['sh000001']['n']} 个节后第一天。{SRC}")
 
     OFF = ["-5", "-4", "-3", "-2", "-1", "1", "2", "3", "4", "5"]
@@ -124,7 +125,7 @@ def spec():
     nm = ["春节", "国庆", "劳动节", "元旦", "清明", "端午", "中秋"]
     hrows = [[n, by[n]["n"], pc(by[n]["pre"]), pc(by[n]["pre_cy"]), pc(by[n]["pre_kc"]), pp(by[n]["pre_r"]), pc(by[n]["post"]), pc(by[n]["post_cy"]), pc(by[n]["post_kc"]), pp(by[n]["post_r"])] for n in nm]
     ys = [str(y) for y in range(2015, 2027)]; yy = R["year"]
-    ev_rows = [[e["name"], f'<span class="num">{e["pre"]}</span>', pc(e["pre_sh000001"]), pc(e["pre_sz399006"]), pp(e["pre_r"]) if e["pre_r"] is not None else "—",
+    ev_rows = [[e["name"] + ("（已剔除）" if e["excl"] else ""), f'<span class="num">{e["pre"]}</span>', pc(e["pre_sh000001"]), pc(e["pre_sz399006"]), pp(e["pre_r"]) if e["pre_r"] is not None else "—",
                 f'<span class="num">{e["post"]}</span>', pc(e["post_sh000001"]), pc(e["post_sz399006"]), pp(e["post_r"]) if e["post_r"] is not None else "—"] for e in R["list"]]
     s5 = dict(id="q5", blocks=[("table", table(["节日", "次数", "节前上证", "节前创业板指", "节前科创综指", "节前上涨家数占比", "节后上证", "节后创业板指", "节后科创综指", "节后上涨家数占比"], hrows, right=tuple(range(1, 10)))),
                                ("chart", "c5", dict(type="bar", title="每年节前最后一天、节后第一天的上证平均涨跌", unit="ret", d=2, cats=ys,
@@ -132,11 +133,11 @@ def spec():
                                                             dict(name="平时", color=BASE, values=[yy[y]["base"] for y in ys])],
                                                     extra=[[{"上涨概率": f"{yy[y]['pre_up']}%", "次数": yy[y]["n"]} for y in ys], [{"上涨概率": f"{yy[y]['post_up']}%"} for y in ys], [{} for y in ys]])),
                                ("table", table(["节日", "节前最后一天", "上证", "创业板指", "上涨家数占比", "节后第一天", "上证", "创业板指", "上涨家数占比"], ev_rows, right=(2, 3, 4, 6, 7, 8)))],
-              key=f"<b>清明、端午、中秋节前稳定偏弱；劳动节节后 4 次全涨。</b>清明、端午、中秋节前上涨家数占比都在 40% 以下；各年份方向不一，2015~2022 年节前最后一天上证上涨概率 {R['pre']['ref']['idx']['sh000001']['up']:.0f}%，并不偏弱。每个节日只有 2~4 次，只作参考。",
-              src=f"数据：节日分表和明细为 2023-01 至 {asof}；按年为 2015 年起。{SRC}")
+              key=f"<b>清明、端午、中秋节前稳定偏弱；劳动节节后 4 次全涨。</b>清明、端午、中秋节前上涨家数占比都在 40% 以下；国庆剔除 2024 年后只剩 {by['国庆']['n']} 次，节前节后都很平；各年份方向不一，2015~2022 年节前最后一天上证上涨概率 {R['pre']['ref']['idx']['sh000001']['up']:.0f}%，并不偏弱。每个节日只有 2~4 次，只作参考。",
+              src=f"数据：节日分表和明细为 2023-01 至 {asof}（分表、按年不含 2024 年国庆，明细里标出）；按年为 2015 年起。{SRC}")
 
     ex = table(["检验过的因素", "结果", "结论"], [
-        ["节前一周提前离场", f"节前 5 天上证累计 {f(cm['节前5天']['sh000001']['mean'])}，p = {cm['节前5天']['sh000001']['p']:.2f}", "不弱，平均值被 2024 年国庆前行情抬高"],
+        ["节前一周提前离场", f"节前 5 天上证累计 {f(cm['节前5天']['sh000001']['mean'])}，p = {cm['节前5天']['sh000001']['p']:.2f}", "不弱，和任意 5 天没有差别"],
         ["节后一周红包行情", f"节后 5 天上证累计 {f(cm['节后5天']['sh000001']['mean'])}，p = {cm['节后5天']['sh000001']['p']:.2f}", "和任意 5 天没有差别"],
         ["2015~2022 年", f"节前最后一天上证平均 {f(R['pre']['ref']['idx']['sh000001']['mean'])}、上涨 {R['pre']['ref']['idx']['sh000001']['up']:.0f}%", "早年节前反而偏涨，短假节前偏弱是近几年的现象"],
     ])
@@ -144,8 +145,8 @@ def spec():
 
     return dict(
         concl=["<mark>短假</mark>（元旦、清明、劳动节、端午、中秋）<mark>节前最后一天创业板指明显偏弱</mark>，上证指数也偏弱，<mark>跌多涨少</mark>；科创综指不明显。",
-               "<mark>长假（春节、国庆）节前不弱，前后反而偏涨</mark>。",
-               "节后第一天<mark>略偏涨</mark>，但不明显，<mark>「红包行情」证据不足</mark>。",
+               "<mark>长假（春节、国庆）前后没有明显规律</mark>；之前看到的「长假前后偏涨」来自 2024 年国庆的政策大利好，剔除后消失。",
+               "<mark>「红包行情」不成立</mark>：节后第一天和平时差不多。",
                "影响只在节前<mark>最后一天</mark>，节前一周、节后一周整体没有规律。"],
         core=core, kpis=kpis, kpi_src=f"数据：2023-01 至 {asof}；平时 = 同期其余交易日。{SRC}",
-        qs=qs, method=method, steps=[s1, s2, s3, s4, s5, s6], history=[])
+        qs=qs, method=method, steps=[s1, s2, s3, s4, s5, s6], history=[("第1版（含 2024 年国庆）", "holiday-effect-old1.html")])

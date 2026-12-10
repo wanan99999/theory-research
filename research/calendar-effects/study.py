@@ -95,8 +95,13 @@ for i in range(1, len(ALL)):
     H.append({"pre": d0, "post": d1, "name": name, "gap": gap, "long": name in ("春节", "国庆")})
 H = pd.DataFrame(H)
 H = H[H.post <= days[-1]]
+# 2024 年国庆：节前 9-24 起国家密集出台大利好、节后首日暴涨，属于政策冲击而不是节日效应 → 剔除这一次国庆；
+# 冲击期间（2024-09-24 至 2024-10-14）的交易日也不进「平时」基准
+H["excl"] = (H.name == "国庆") & (H.pre.dt.year == 2024)
+SHOCK = ALL[(ALL >= "2024-09-24") & (ALL <= "2024-10-14")]
+hol_excl = pd.DatetimeIndex(H.pre).union(pd.DatetimeIndex(H.post)).union(SHOCK)
+HA = H; H = H[~H.excl]
 pre = pd.DatetimeIndex(H.pre); post = pd.DatetimeIndex(H.post)
-hol_excl = pre.union(post)
 
 out = {"asof": ASOF, "list": [], "pre": {}, "post": {}, "window": {}, "by": {}, "cum": {}, "year": {}}
 for per, lo, hi in PERIODS:
@@ -113,11 +118,12 @@ for off in list(range(-5, 0)) + list(range(1, 6)):
     dd = pd.DatetimeIndex(dd)
     out["window"][off] = {**{c: round(R.loc[dd, c].mean(), 3) for c in N}, **{c + "_up": round((R.loc[dd, c] > 0).mean() * 100, 1) for c in N},
                           "ratio": round(br.reindex(dd)["ratio"].mean(), 1), "n": len(dd)}
-mb = days[days >= MAIN]
+mb = days[days >= MAIN].difference(SHOCK)
 out["base_day"] = {**{c: round(R.loc[mb, c].mean(), 3) for c in N}, **{c + "_up": round((R.loc[mb, c] > 0).mean() * 100, 1) for c in N},
                    "ratio": round(br.reindex(mb)["ratio"].mean(), 1)}
 # 节前 5 天累计、节后 5 天累计 vs 任意 5 天
 r5 = roll(5, MAIN, pd.Timestamp("2099-01-01"))
+r5 = {c: v[~v.index.isin(SHOCK)] for c, v in r5.items()}
 for lab, anc, a, b in [("节前5天", pd.DatetimeIndex(hm.pre), -4, 0), ("节后5天", pd.DatetimeIndex(hm.post), 0, 4)]:
     cc = cum(anc, a, b)
     out["cum"][lab] = {c: {"n": len(cc[c]), "mean": round(np.mean(cc[c]), 2), "up": round(np.mean(np.array(cc[c]) > 0) * 100),
@@ -137,9 +143,9 @@ for y in range(2015, 2027):
     out["year"][y] = {"n": len(sub), "pre": round(R.loc[pd.DatetimeIndex(sub.pre), "sh000001"].mean(), 2), "pre_up": round((R.loc[pd.DatetimeIndex(sub.pre), "sh000001"] > 0).mean() * 100),
                       "post": round(R.loc[pd.DatetimeIndex(sub.post), "sh000001"].mean(), 2), "post_up": round((R.loc[pd.DatetimeIndex(sub.post), "sh000001"] > 0).mean() * 100),
                       "base": round(R.loc[bb, "sh000001"].mean(), 2)}
-for _, r in H[H.pre >= MAIN].iterrows():
+for _, r in HA[HA.pre >= MAIN].iterrows():
     b0, b1 = br.loc[r.pre] if r.pre in br.index else None, br.loc[r.post] if r.post in br.index else None
-    out["list"].append({"name": r["name"], "pre": str(r.pre.date()), "post": str(r.post.date()), "gap": int(r.gap),
+    out["list"].append({"name": r["name"], "pre": str(r.pre.date()), "post": str(r.post.date()), "gap": int(r.gap), "excl": bool(r.excl),
                         **{"pre_" + c: round(R.loc[r.pre, c], 2) for c in N}, **{"post_" + c: round(R.loc[r.post, c], 2) for c in N},
                         "pre_r": round(b0["ratio"], 1) if b0 is not None else None, "post_r": round(b1["ratio"], 1) if b1 is not None else None})
 json.dump(out, open(os.path.join(HERE, "results_holiday.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1, default=str)
