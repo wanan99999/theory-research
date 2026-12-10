@@ -6,11 +6,16 @@ import pandas as pd, numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 C = os.path.join(HERE, "cache"); os.makedirs(C, exist_ok=True)
 END = pd.Timestamp("2026-12-08")
-IDX = {"sh000001": "上证指数", "sz399001": "深证成指", "sz399006": "创业板指", "sh000688": "科创50"}
+IDX = {"sh000001": "上证指数", "sz399001": "深证成指", "sz399006": "创业板指", "sh000680": "科创综指"}
 SM = r"D:\signal-monitor\cache"
 
 
 def kline(code):
+    if code == "sh000680":                     # 科创综指：腾讯只有 2025 年发布后的数据，新浪有 2020 年起的回溯数据
+        import akshare as ak
+        df = ak.stock_zh_index_daily(symbol=code)[["date", "open", "close", "high", "low"]]
+        df["date"] = pd.to_datetime(df["date"]); df = df.set_index("date").astype(float)
+        return df[df.index <= END]
     out = []
     for s, e in [("2014-01-01", "2019-12-31"), ("2020-01-01", "2026-12-31")]:
         u = "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=%s,day,%s,%s,2000,qfq" % (code, s, e)

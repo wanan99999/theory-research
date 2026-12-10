@@ -5,8 +5,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 C = json.load(open(os.path.join(HERE, "cls_results.json"), encoding="utf-8"))
 E = html.escape
-ORD = ["sh000016", "sh000300", "sh000001", "sz399006", "sh000688"]
-SH = {"sh000016": "上证50", "sh000300": "沪深300", "sh000001": "沪指", "sz399006": "创业板指", "sh000688": "科创50"}
+ORD = ["sh000016", "sh000300", "sh000001", "sz399006", "sh000680"]
+SH = {"sh000016": "上证50", "sh000300": "沪深300", "sh000001": "沪指", "sz399006": "创业板指", "sh000680": "科创综指"}
 PER = ["2024-10~2025-05", "2025-06~2026-08", "2026-09 至今"]
 rec = C["period"]["main"]["2026-09 至今"]; mid = C["period"]["main"]["2025-06~2026-08"]
 rs = C["recent_split"]; stt = C["state"]
@@ -44,7 +44,7 @@ D = {
     "fac": [[g, lab, C[g]["sz399006"][lab]] for g, labs in [("net", ["加量（净投放>0）", "缩量或等量（净投放≤0）"]), ("tenor", ["3个月", "6个月"])] for lab in labs],
 }
 
-kc, cy, sh = rec["sh000688"], rec["sz399006"], rec["sh000001"]
+kc, cy, sh = rec["sh000680"], rec["sz399006"], rec["sh000001"]
 dn = stt["sz399006"]["下行"]
 
 # ---------- 05-5 排除的因素 ----------
@@ -61,7 +61,7 @@ body = f"""
 <h1>央行宣布逆回购后，A 股会大跌吗？</h1>
 <div class="verdict"><span class="pill warn">结论 · 部分成立</span></div>
 <ul class="concl-list">
-<li><mark>下跌趋势里</mark>，央行收盘后宣布逆回购，<mark>第二天创业板、科创50 容易大跌</mark>，沪指也偏弱。</li>
+<li><mark>下跌趋势里</mark>，央行收盘后宣布逆回购，<mark>第二天创业板、科创综指容易大跌</mark>，沪指也偏弱。</li>
 <li><mark>上涨、震荡行情里没有这个规律</mark>，第二天反而偏涨。</li>
 <li><mark>上证50 基本不受影响</mark>，越偏成长、小盘的指数反应越大。</li>
 <li>净投放<mark>加量</mark>（新做的比到期的多）时更容易跌；操作金额大小、星期几没有影响。</li>
@@ -77,7 +77,7 @@ body = f"""
 <section><div class="sec-head"><div class="no">02</div><h2>关键数据</h2></div>
 <div class="kpis">
 <div class="kpi"><div class="k">下跌趋势 · 次日创业板</div><div class="v down">{cy['mean']:+.2f}%</div><div class="s">大跌概率 {cy['big']:.0f}%，同期其他日子 {rs['sz399006']['其他日子']['big']:.0f}%</div></div>
-<div class="kpi"><div class="k">下跌趋势 · 次日科创50</div><div class="v down">{kc['mean']:+.2f}%</div><div class="s">大跌概率 {kc['big']:.0f}%，同期其他日子 {rs['sh000688']['其他日子']['big']:.0f}%</div></div>
+<div class="kpi"><div class="k">下跌趋势 · 次日科创综指</div><div class="v down">{kc['mean']:+.2f}%</div><div class="s">大跌概率 {kc['big']:.0f}%，同期其他日子 {rs['sh000680']['其他日子']['big']:.0f}%</div></div>
 <div class="kpi"><div class="k">下跌趋势 · 次日沪指</div><div class="v down">{sh['mean']:+.2f}%</div><div class="s">同期其他日子 {rs['sh000001']['其他日子']['mean']:+.2f}%</div></div>
 <div class="kpi"><div class="k">下跌趋势 · 次日上证50</div><div class="v">{rec['sh000016']['mean']:+.2f}%</div><div class="s">大跌概率 {rec['sh000016']['big']:.0f}%，与平时无差别</div></div>
 <div class="kpi"><div class="k">上涨/震荡期 · 次日创业板</div><div class="v up">{mid['sz399006']['mean']:+.2f}%</div><div class="s">{mid['sz399006']['n']} 次，大跌概率 {mid['sz399006']['big']:.0f}%（平时 {mid['sz399006']['base_big']:.0f}%）</div></div>
@@ -98,7 +98,7 @@ body = f"""
 <section><div class="sec-head"><div class="no">04</div><h2>研究方法</h2></div>
 <div class="panel"><dl class="method">
 <dt>样本</dt><dd>财联社电报中央行发布的逆回购公告，2024-10 至 {C['asof']}，共 {N} 次（排除日常 7 天期操作和海外央行消息）。公告都在收盘后发布，看下一个交易日的反应。</dd>
-<dt>观察指标</dt><dd>上证50、沪深300、沪指、创业板指、科创50 的次日收盘涨跌；大跌 = 跌超 1%。</dd>
+<dt>观察指标</dt><dd>上证50、沪深300、沪指、创业板指、科创综指的次日收盘涨跌；大跌 = 跌超 1%。</dd>
 <dt>对照基准</dt><dd>同一时期（或同一行情状态）里没有公告的交易日。</dd>
 <dt>行情状态</dt><dd>按公告前一天判断：上行 = 收盘在 60 日均线上方且均线比 20 天前高；下行 = 收盘在 60 日均线下方且均线比 20 天前低；其余为震荡。</dd>
 <dt>显著性</dt><dd>自助抽样 4000 次：从基准日子里随机抽同样天数，看抽到同等或更差结果的概率（p 值），p&lt;0.1 视为较可信。</dd>
@@ -160,7 +160,7 @@ svg.ch{min-width:620px;width:100%}
 
 js = r"""
 const D=__DATA__;
-const COL={sh000016:'#56B4E9',sh000300:'#0072B2',sh000001:'#E69F00',sz399006:'#CC79A7',sh000688:'#6B4FBB'};
+const COL={sh000016:'#56B4E9',sh000300:'#0072B2',sh000001:'#E69F00',sz399006:'#CC79A7',sh000680:'#6B4FBB'};
 const NS='http://www.w3.org/2000/svg', tip=document.getElementById('tip');
 function showTip(e,h){tip.innerHTML=h;tip.style.display='block';const x=Math.min(e.clientX+14,innerWidth-230);tip.style.left=x+'px';tip.style.top=(e.clientY+14)+'px';}
 function hideTip(){tip.style.display='none';}
@@ -231,7 +231,7 @@ document.getElementById('segP').addEventListener('click',e=>{const b=e.target.cl
 page = f"""<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>央行宣布逆回购后，A 股会大跌吗？ · 理论研究</title>
-<meta name="description" content="下跌趋势里，央行宣布逆回购后第二天创业板、科创50 容易大跌；上涨、震荡行情里没有这个规律。">
+<meta name="description" content="下跌趋势里，央行宣布逆回购后第二天创业板、科创综指容易大跌；上涨、震荡行情里没有这个规律。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&family=Noto+Sans+SC:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="../assets/site.css?v=5"><script>if(top!==self)document.documentElement.className+=" in-app"</script>

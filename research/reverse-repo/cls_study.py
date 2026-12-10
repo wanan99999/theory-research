@@ -4,7 +4,7 @@ import numpy as np, pandas as pd
 import cls_events as C
 
 HERE = os.path.dirname(os.path.abspath(__file__)); D = C.D
-IDX = {"sh000016": "上证50", "sh000300": "沪深300", "sh000001": "沪指", "sz399006": "创业板指", "sh000688": "科创50"}
+IDX = {"sh000016": "上证50", "sh000300": "沪深300", "sh000001": "沪指", "sz399006": "创业板指", "sh000680": "科创综指"}
 rng = np.random.default_rng(11)
 
 # ---------- 价格与行情状态（只用当天收盘及以前的数据，次日生效） ----------
@@ -136,7 +136,7 @@ for c in IDX:
 # 近期事件所处状态
 R["state_recent"] = main[main.day >= P3].pivot_table(index="day", columns="code", values="state", aggfunc="first").reset_index().assign(day=lambda d: d.day.dt.strftime("%Y-%m-%d")).to_dict("records")
 # 各时期行情状态占比（创业板、沪指）
-R["state_mix"] = {c: px[px.code == c].groupby("period").prev_state.value_counts(normalize=True).round(3).unstack().fillna(0).to_dict("index") for c in ["sz399006", "sh000001", "sh000688", "sh000016"]}
+R["state_mix"] = {c: px[px.code == c].groupby("period").prev_state.value_counts(normalize=True).round(3).unstack().fillna(0).to_dict("index") for c in ["sz399006", "sh000001", "sh000680", "sh000016"]}
 
 # 3) 事前走势：反应日前 5 日涨跌
 R["pre5"] = {}
@@ -173,7 +173,7 @@ eds = set(main[main.day >= P3].day)
 R["recent_split"] = {c: {"公告次日": summ(rec[(rec.code == c) & rec.date.isin(eds)].ret, rec[rec.code == c].ret),
                          "其他日子": summ(rec[(rec.code == c) & ~rec.date.isin(eds)].ret, rec[rec.code == c].ret)} for c in IDX}
 # 近期指数走势（给图用）
-R["recent_px"] = {c: px[(px.code == c) & (px.date >= "2026-06-01")][["date", "close"]].assign(date=lambda d: d.date.dt.strftime("%Y-%m-%d")).values.tolist() for c in ["sz399006", "sh000001", "sh000688", "sh000016"]}
+R["recent_px"] = {c: px[(px.code == c) & (px.date >= "2026-06-01")][["date", "close"]].assign(date=lambda d: d.date.dt.strftime("%Y-%m-%d")).values.tolist() for c in ["sz399006", "sh000001", "sh000680", "sh000016"]}
 
 # 8) 事件明细
 W = main.pivot_table(index="ts", columns="code", values="ret", aggfunc="first").reset_index()
@@ -201,5 +201,5 @@ if __name__ == "__main__":
         for c, t in R[k].items():
             for lab, v in t.items():
                 if v: print("  ", IDX[c], lab, {x: v[x] for x in ["n", "mean", "base_mean", "down", "base_down", "big", "base_big", "p_big"]})
-    print(pd.DataFrame(R["events"])[["day", "grp", "amt", "net", "sh000016", "sh000001", "sz399006", "sh000688", "st_cy", "st_sh", "r5_cy"]].to_string())
+    print(pd.DataFrame(R["events"])[["day", "grp", "amt", "net", "sh000016", "sh000001", "sz399006", "sh000680", "st_cy", "st_sh", "r5_cy"]].to_string())
     print(R["state_mix"])

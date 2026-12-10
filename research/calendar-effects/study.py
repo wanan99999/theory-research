@@ -9,7 +9,7 @@ C = os.path.join(os.path.dirname(HERE), "delivery-day", "cache")
 idx = pickle.load(open(os.path.join(C, "idx.pkl"), "rb"))
 br = pickle.load(open(os.path.join(C, "breadth.pkl"), "rb"))
 br["ratio"] = br["up"] / (br["up"] + br["down"]) * 100
-N = {"sh000001": "上证指数", "sz399006": "创业板指", "sh000688": "科创50"}
+N = {"sh000001": "上证指数", "sz399006": "创业板指", "sh000680": "科创综指"}
 CL = pd.DataFrame({c: d["close"] for c, d in idx.items()})
 R = CL.pct_change() * 100
 ALL = R.index
@@ -130,7 +130,7 @@ for nm in ["春节", "国庆", "劳动节", "清明", "端午", "中秋", "元�
     sub = hm[hm.name == nm]
     out["by"][nm] = {"n": len(sub), "pre": round(R.loc[pd.DatetimeIndex(sub.pre), "sh000001"].mean(), 2), "post": round(R.loc[pd.DatetimeIndex(sub.post), "sh000001"].mean(), 2),
                      "pre_cy": round(R.loc[pd.DatetimeIndex(sub.pre), "sz399006"].mean(), 2), "post_cy": round(R.loc[pd.DatetimeIndex(sub.post), "sz399006"].mean(), 2),
-                     "pre_kc": round(R.loc[pd.DatetimeIndex(sub.pre), "sh000688"].mean(), 2), "post_kc": round(R.loc[pd.DatetimeIndex(sub.post), "sh000688"].mean(), 2),
+                     "pre_kc": round(R.loc[pd.DatetimeIndex(sub.pre), "sh000680"].mean(), 2), "post_kc": round(R.loc[pd.DatetimeIndex(sub.post), "sh000680"].mean(), 2),
                      "pre_r": round(br.reindex(pd.DatetimeIndex(sub.pre))["ratio"].mean(), 1), "post_r": round(br.reindex(pd.DatetimeIndex(sub.post))["ratio"].mean(), 1)}
 for y in range(2015, 2027):
     sub = H[H.pre.dt.year == y]; bb = days[days.year == y].difference(hol_excl)

@@ -7,7 +7,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); C = os.path.join(HERE, "cache
 idx = pickle.load(open(os.path.join(C, "idx.pkl"), "rb"))
 D = pickle.load(open(os.path.join(C, "days.pkl"), "rb"))
 br = pickle.load(open(os.path.join(C, "breadth.pkl"), "rb"))
-NAMES = {"sh000001": "上证指数", "sz399006": "创业板指", "sh000688": "科创50"}
+NAMES = {"sh000001": "上证指数", "sz399006": "创业板指", "sh000680": "科创综指"}
 KIND = {"fut": "股指期货交割日", "opt": "ETF 期权到期日"}
 WD = {"fut": 4, "opt": 2}
 MAIN = pd.Timestamp("2023-01-01")

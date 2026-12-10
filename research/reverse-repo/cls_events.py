@@ -79,7 +79,7 @@ def build():
     # 同一公告财联社可能发多条（快讯+正文）：同类型同反应日只留最早一条
     ev = ev.drop_duplicates(["kind", "day"], keep="first").reset_index(drop=True)
     w = px.pivot(index="date", columns="code", values="ret")
-    for c in ["sh000016", "sh000300", "sh000001", "sz399006", "sh000688"]:
+    for c in ["sh000016", "sh000300", "sh000001", "sz399006", "sh000680"]:
         ev[c] = ev.day.map(w[c])
     return ev
 
@@ -89,4 +89,4 @@ if __name__ == "__main__":
     ev.to_pickle(os.path.join(D, "cls_events.pkl"))
     pd.set_option("display.width", 250); pd.set_option("display.max_rows", 300); pd.set_option("display.max_colwidth", 40)
     print(ev.kind.value_counts())
-    print(ev[ev.kind != "日常操作"][["ts", "seg", "day", "kind", "amt", "sh000016", "sh000001", "sz399006", "sh000688", "head"]].round(2).to_string())
+    print(ev[ev.kind != "日常操作"][["ts", "seg", "day", "kind", "amt", "sh000016", "sh000001", "sz399006", "sh000680", "head"]].round(2).to_string())
