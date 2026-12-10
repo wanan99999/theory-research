@@ -51,7 +51,7 @@ def spec():
         dict(k="月初第一天 · 上涨家数占比", v=f"{Fi['breadth']['ev']['ratio']:.0f}%", s=f"平时 {Fi['breadth']['base']['ratio']:.0f}%（p = {Fi['breadth']['p']:.3f}）", cls="up"),
         dict(k="月末最后一天 · 上证上涨概率", v=f"{lsh['up']:.0f}%", s=f"平时 {lsh['b_up']:.0f}%，平均 {f(lsh['mean'])}"),
         dict(k="月末最后一天 · 上涨家数占比", v=f"{La['breadth']['ev']['ratio']:.0f}%", s=f"平时 {La['breadth']['base']['ratio']:.0f}%（p = {La['breadth']['p']:.3f}）", cls="up"),
-        dict(k="季末（3、9 月）后月初第一天 · 上证", v=f(K[KINDS[1]]["first"]["idx"]["sh000001"]["mean"]), s=f"上涨概率 {K[KINDS[1]]['first']['idx']['sh000001']['up']:.0f}%，{K[KINDS[1]]['first']['idx']['sh000001']['n']} 次", cls="up"),
+        dict(k="季末（3、9 月）后月初第一天 · 上证", v=f(K[KINDS[1]]["first"]["idx"]["sh000001"]["mean"]), s=f"上涨概率 {K[KINDS[1]]['first']['idx']['sh000001']['up']:.0f}%，{K[KINDS[1]]['first']['idx']['sh000001']['n']} 次，不显著（p = {K[KINDS[1]]['first']['idx']['sh000001']['p']:.2f}）"),
         dict(k="2015~2022 年 · 月初第一天上证上涨概率", v=f"{R['first']['ref']['idx']['sh000001']['up']:.0f}%", s=f"平时 {R['first']['ref']['idx']['sh000001']['b_up']:.0f}%（p = {R['first']['ref']['idx']['sh000001']['p']:.3f}）", cls="up"),
     ]
 
@@ -67,6 +67,7 @@ def spec():
               ("上涨 / 下跌家数", "全部 A 股当天前复权涨跌 > 0 记上涨、< 0 记下跌；上涨家数占比 = 上涨 ÷（上涨 + 下跌）。家数从 2021-11 开始，只含现在仍上市的股票。"),
               ("对照", "平时 = 同时期所有不是月末最后一天、月初第一天的交易日。大跌 = 当天跌超 1%。"),
               ("节假日重叠", "4 月底、9 月底的月末常是节前最后一天，单独剔除后再检验一次。"),
+              ("不含 2024-09-24 至 10-14", "这段时间稳市场政策集中出台（2024-09-30 上证 +8.06%、10-08 +4.59%），其中的月末、月初（2024-09-30、2024-10-08）不计入样本，这段交易日也不算进「平时」。"),
               ("显著性", "Mann-Whitney 检验，p < 0.05 视为显著，红底标出。")]
 
     ex = R["excl"]["非节前月末"]
@@ -84,7 +85,7 @@ def spec():
         extra=[[{"上涨概率": f"{K[k]['last']['idx'][c]['up']:.0f}%", "次数": K[k]["last"]["idx"][c]["n"]} for k in KINDS] for c in N])),
         ("table", br_table([("平时", La["breadth"]["base"], "—")] + [(k + " · 最后一天", K[k]["last"]["breadth"]["ev"], f'{K[k]["last"]["breadth"]["p"]:.3f}') for k in KINDS]))],
         key=f"<b>季末、半年末、年末并不更弱。</b>3、9 月末最后一天上证平均 {f(K[KINDS[1]]['last']['idx']['sh000001']['mean'])}，6、12 月末 {f(K[KINDS[2]]['last']['idx']['sh000001']['mean'])}、上涨概率 {K[KINDS[2]]['last']['idx']['sh000001']['up']:.0f}%，都高于普通月末 {f(K[KINDS[0]]['last']['idx']['sh000001']['mean'])}。资金面紧张的说法在指数上看不到。",
-        src=f"数据：2023-01 至 {asof}；季末 8 次、半年末和年末 7 次，次数少，只看方向。{SRC}")
+        src=f"数据：2023-01 至 {asof}；季末 {K[KINDS[1]]['last']['idx']['sh000001']['n']} 次、半年末和年末 {K[KINDS[2]]['last']['idx']['sh000001']['n']} 次，次数少，只看方向。{SRC}")
 
     s3 = dict(id="q3", blocks=[("table", idx_table(Fi, "月初")),
                                ("chart", "c3", dict(type="bar", title="不同月末之后的月初第一天：三大指数平均涨跌", unit="ret", d=2, labels=True, cats=KINDS,
@@ -92,7 +93,7 @@ def spec():
                                                     extra=[[{"上涨概率": f"{K[k]['first']['idx'][c]['up']:.0f}%", "次数": K[k]["first"]["idx"][c]["n"]} for k in KINDS] for c in N])),
                                ("table", br_table([("平时", Fi["breadth"]["base"], "—"), ("月初第一天", Fi["breadth"]["ev"], f'{Fi["breadth"]["p"]:.3f}')] +
                                                   [(k + "之后", K[k]["first"]["breadth"]["ev"], f'{K[k]["first"]["breadth"]["p"]:.3f}') for k in KINDS]))],
-              key=f"<b>月初第一天上证明显偏涨，这是最稳的发现。</b>上证上涨概率 {fsh['up']:.0f}%（平时 {fsh['b_up']:.0f}%，p = {fsh['p']:.3f}），大跌概率只有 {fsh['big']:.0f}%；上涨家数占比 {Fi['breadth']['ev']['ratio']:.0f}%（p = {Fi['breadth']['p']:.3f}）。创业板指（{Fi['idx']['sz399006']['up']:.0f}%，p = {Fi['idx']['sz399006']['p']:.2f}）、科创综指（{Fi['idx']['sh000680']['up']:.0f}%，p = {Fi['idx']['sh000680']['p']:.2f}）和平时差不多。3、9 月季末之后最强，上证平均 {f(K[KINDS[1]]['first']['idx']['sh000001']['mean'])}。",
+              key=f"<b>月初第一天上证明显偏涨，这是最稳的发现。</b>上证上涨概率 {fsh['up']:.0f}%（平时 {fsh['b_up']:.0f}%，p = {fsh['p']:.3f}），大跌概率只有 {fsh['big']:.0f}%；上涨家数占比 {Fi['breadth']['ev']['ratio']:.0f}%（p = {Fi['breadth']['p']:.3f}）。创业板指（{Fi['idx']['sz399006']['up']:.0f}%，p = {Fi['idx']['sz399006']['p']:.2f}）、科创综指（{Fi['idx']['sh000680']['up']:.0f}%，p = {Fi['idx']['sh000680']['p']:.2f}）和平时差不多。3、9 月季末之后上证平均最高（{f(K[KINDS[1]]['first']['idx']['sh000001']['mean'])}），但只有 {K[KINDS[1]]['first']['idx']['sh000001']['n']} 次，不显著。",
               src=f"数据：2023-01 至 {asof}，{fsh['n']} 个月初第一天 vs 其余交易日。{SRC}")
 
     s4 = dict(id="q4", blocks=[("chart", "c4", dict(
@@ -130,4 +131,4 @@ def spec():
                "月末最后一天也<mark>略偏强</mark>，涨的股票比平时多。",
                "强势只在月末<mark>最后一天</mark>和月初<mark>第一天</mark>，月初第二天起回到平时。"],
         core=core, kpis=kpis, kpi_src=f"数据：2023-01 至 {asof}（最后一项为 2015~2022 年）；平时 = 同期其余交易日。{SRC}",
-        qs=qs, method=method, steps=[s1, s2, s3, s4, s5, s6], history=[])
+        qs=qs, method=method, steps=[s1, s2, s3, s4, s5, s6], history=[("第1版（含 2024 年 9·24 行情）", "month-end-old1.html")])

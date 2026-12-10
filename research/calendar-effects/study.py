@@ -156,7 +156,8 @@ last = pd.DatetimeIndex(s.groupby([ALL.year, ALL.month]).max().values)
 first = pd.DatetimeIndex(s.groupby([ALL.year, ALL.month]).min().values)
 last = last[(last >= "2015-01-01") & (last < days[-1])]          # 本月还没结束的不算
 first = first[first >= "2015-02-01"]
-mex = last.union(first)
+mex = last.union(first).union(SHOCK)                              # 2024-09-24 至 10-14 不进「平时」
+last, first = last.difference(SHOCK), first.difference(SHOCK)     # 2024-09-30 月末、2024-10-08 月初不计入
 q = lambda ix, ms: ix[ix.month.isin(ms)]
 M = {"asof": ASOF, "last": {}, "first": {}, "kind": {}, "window": {}, "cum": {}, "year": {}, "excl": {}}
 for per, lo, hi in PERIODS:
