@@ -6,7 +6,7 @@ import pandas as pd, numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 C = os.path.join(HERE, "cache"); os.makedirs(C, exist_ok=True)
 END = pd.Timestamp("2026-12-08")
-IDX = {"sh000001": "上证指数", "sz399001": "深证成指", "sz399006": "创业板指"}
+IDX = {"sh000001": "上证指数", "sz399001": "深证成指", "sz399006": "创业板指", "sh000688": "科创50"}
 SM = r"D:\signal-monitor\cache"
 
 

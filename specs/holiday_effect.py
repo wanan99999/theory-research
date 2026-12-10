@@ -3,7 +3,7 @@ import pandas as pd
 from _x import pc, pp, table
 
 R = json.load(open(r"D:\theory-research\research\calendar-effects\results_holiday.json", encoding="utf-8"))
-N = {"sh000001": "上证指数", "sz399001": "深证成指", "sz399006": "创业板指"}
+N = {"sh000001": "上证指数", "sz399006": "创业板指", "sh000688": "科创50"}
 SRC = "来源：腾讯财经指数日线；上涨/下跌家数由全 A 股日线（新浪，前复权）计算"
 BASE, LONG, SHORT = "#8B8F96", "#0072B2", "#D55E00"
 LK, SK = "长假（春节、国庆）", "短假"
@@ -71,7 +71,7 @@ def spec():
           ("q4", "节前节后几天的走势怎样？", "确认影响集中在节前最后一天，还是整个节前一周。"),
           ("q5", "每个节日、每一年都一样吗？", "看规律是否稳定，有没有被个别年份带偏；2015~2022 年作参考。")]
 
-    method = [("样本", f"主结论：2023-01 至 {asof}，{n_h} 个节假日；参考：2015~2022 年。三大指数 = 上证指数、深证成指、创业板指。"),
+    method = [("样本", f"主结论：2023-01 至 {asof}，{n_h} 个节假日；参考：2015~2022 年。三大指数 = 上证指数、创业板指、科创50（科创50 从 2020 年开始有数据）。"),
               ("节假日", "两个相邻交易日之间有工作日休市，就算一个节假日；按休市日期归为春节、国庆、劳动节、元旦、清明、端午、中秋。"),
               ("长假 / 短假", "长假 = 春节、国庆（休市 7 天以上）；短假 = 其余节日（含劳动节）。"),
               ("节前最后一天 / 节后第一天", "休市前最后一个交易日 / 休市后第一个交易日。"),
@@ -97,7 +97,7 @@ def spec():
         ("table", table(["", "天数", "平均上涨家数", "平均下跌家数", "上涨家数占比", "跌多于涨的天数", "个股涨跌中位数"],
                         [br_row("平时", S["pre"]["breadth"]["base"]), br_row("短假节前最后一天", S["pre"]["breadth"]["ev"]), br_row("长假节前最后一天", L["pre"]["breadth"]["ev"])], right=(1, 2, 3, 4, 5, 6),
                         hot={(1, 4): "cool", (2, 4): "hot"}))],
-        key=f"<b>持币过节只出现在短假前。</b>短假节前最后一天深证成指上涨概率 {S['pre']['idx']['sz399001']['up']:.0f}%（p = {S['pre']['idx']['sz399001']['p']:.3f}）、创业板指 {scy['up']:.0f}%（p = {scy['p']:.3f}），上涨家数占比 {sp['breadth']['ev']['ratio']:.0f}%。长假节前反而偏涨：上证上涨概率 {L['pre']['idx']['sh000001']['up']:.0f}%，中位数 {f(med[True]['pre_sh000001'])}；平均值被 2024-09-30（国庆前 +8.06%）放大。",
+        key=f"<b>持币过节只出现在短假前。</b>短假节前最后一天创业板指上涨概率 {scy['up']:.0f}%（p = {scy['p']:.3f}）、上证 {ssh['up']:.0f}%（p = {ssh['p']:.3f}），科创50 {S['pre']['idx']['sh000688']['up']:.0f}%（p = {S['pre']['idx']['sh000688']['p']:.3f}）不明显，上涨家数占比 {sp['breadth']['ev']['ratio']:.0f}%。长假节前反而偏涨：上证上涨概率 {L['pre']['idx']['sh000001']['up']:.0f}%，中位数 {f(med[True]['pre_sh000001'])}；平均值被 2024-09-30（国庆前 +8.06%）放大。",
         src=f"数据：2023-01 至 {asof}，短假 {n_s} 次、长假 {int(L_.long.sum())} 次。{SRC}")
 
     s3 = dict(id="q3", blocks=[("table", idx_table(Q, "节后")), ("table", idx_table(L["post"], "长假节后")),
@@ -122,11 +122,11 @@ def spec():
         src=f"数据：2023-01 至 {asof}，{n_h} 个节假日前后各 5 个交易日。{SRC}")
 
     nm = ["春节", "国庆", "劳动节", "元旦", "清明", "端午", "中秋"]
-    hrows = [[n, by[n]["n"], pc(by[n]["pre"]), pc(by[n]["pre_cy"]), pp(by[n]["pre_r"]), pc(by[n]["post"]), pc(by[n]["post_cy"]), pp(by[n]["post_r"])] for n in nm]
+    hrows = [[n, by[n]["n"], pc(by[n]["pre"]), pc(by[n]["pre_cy"]), pc(by[n]["pre_kc"]), pp(by[n]["pre_r"]), pc(by[n]["post"]), pc(by[n]["post_cy"]), pc(by[n]["post_kc"]), pp(by[n]["post_r"])] for n in nm]
     ys = [str(y) for y in range(2015, 2027)]; yy = R["year"]
     ev_rows = [[e["name"], f'<span class="num">{e["pre"]}</span>', pc(e["pre_sh000001"]), pc(e["pre_sz399006"]), pp(e["pre_r"]) if e["pre_r"] is not None else "—",
                 f'<span class="num">{e["post"]}</span>', pc(e["post_sh000001"]), pc(e["post_sz399006"]), pp(e["post_r"]) if e["post_r"] is not None else "—"] for e in R["list"]]
-    s5 = dict(id="q5", blocks=[("table", table(["节日", "次数", "节前上证", "节前创业板指", "节前上涨家数占比", "节后上证", "节后创业板指", "节后上涨家数占比"], hrows, right=tuple(range(1, 8)))),
+    s5 = dict(id="q5", blocks=[("table", table(["节日", "次数", "节前上证", "节前创业板指", "节前科创50", "节前上涨家数占比", "节后上证", "节后创业板指", "节后科创50", "节后上涨家数占比"], hrows, right=tuple(range(1, 10)))),
                                ("chart", "c5", dict(type="bar", title="每年节前最后一天、节后第一天的上证平均涨跌", unit="ret", d=2, cats=ys,
                                                     series=[dict(name="节前最后一天", color=SHORT, values=[yy[y]["pre"] for y in ys]), dict(name="节后第一天", color=LONG, values=[yy[y]["post"] for y in ys]),
                                                             dict(name="平时", color=BASE, values=[yy[y]["base"] for y in ys])],
@@ -143,7 +143,7 @@ def spec():
     s6 = dict(id="ex", q="排除的因素", blocks=[("table", ex)], src=f"数据：2023-01 至 {asof}（2015~2022 年一行除外）。{SRC}")
 
     return dict(
-        concl=["<mark>短假</mark>（元旦、清明、劳动节、端午、中秋）<mark>节前最后一天明显偏弱</mark>：创业板、深证成指更容易跌，<mark>跌多涨少</mark>。",
+        concl=["<mark>短假</mark>（元旦、清明、劳动节、端午、中秋）<mark>节前最后一天创业板指明显偏弱</mark>，上证指数也偏弱，<mark>跌多涨少</mark>；科创50 不明显。",
                "<mark>长假（春节、国庆）节前不弱，前后反而偏涨</mark>。",
                "节后第一天<mark>略偏涨</mark>，但不明显，<mark>「红包行情」证据不足</mark>。",
                "影响只在节前<mark>最后一天</mark>，节前一周、节后一周整体没有规律。"],
