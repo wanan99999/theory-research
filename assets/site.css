@@ -131,4 +131,4 @@ svg.ch{min-width:620px;width:100%;height:auto}
   background:linear-gradient(transparent 60%,rgba(250,178,25,.42) 60%)}
 @media (max-width:560px){.hero.rp{padding:22px 18px 18px}.hero.rp .concl-list{font-size:15.5px}}
 /* 同一行卡片：标签、标题、结论、底栏各占一条共享行，结论起点对齐，标题不截断 */
-@supports (grid-template-rows: subgrid) { .cards .card { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 8px } .cards .card .ft { align-self: end } }
+@supports (grid-template-rows: subgrid) { .cards .card { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 8px } .cards .card .ft { align-self: end } }
