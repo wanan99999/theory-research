@@ -9,6 +9,7 @@ IDX = pd.read_pickle(r"D:\theory-research\research\fomc\cache\idx.pkl")["sh00000
 ma60 = IDX.rolling(60).mean()
 state = ((IDX > ma60) & (ma60 > ma60.shift(20))).map({True: "上涨趋势", False: "非上涨趋势"})
 O = -E.W[0]                     # 反应日在窗口中的位置
+TWO = {"增持计划", "回购预案", "减持计划", "增持结果", "减持结果"}
 TYPES = ["增持计划", "回购预案", "减持计划", "增持结果", "减持结果"]
 
 rows = []
@@ -18,12 +19,18 @@ for i, x in ev.iterrows():
     if not p or t0 >= len(M.dates): continue
     ar = p["ar"]
     if not np.isfinite(ar[O]): continue                 # 反应日停牌的剔除
+    two = x.col.startswith("sz30") and x.type in TWO    # 创业板：巨潮日期比实际反应早，公告当天 = 公告日 + 下一个交易日
+    gap0 = p["ag0"]
+    if two:
+        ar = np.concatenate([ar[:O], [np.nansum(ar[O:O + 2])], ar[O + 2:]])
+        gap0 = np.nansum([p["ag0"], p["ag1"]])
+    ar = ar[:O + 61]                                    # 统一为反应日前 10 天 ~ 后 60 天
     d_prev = M.dates[t0 - 1]
     st = state.get(d_prev, np.nan)
     cs = lambda a, b: float(np.nansum(ar[O + a:O + b + 1])) * 100 if np.isfinite(ar[O + a:O + b + 1]).any() else np.nan
     rows.append(dict(i=i, type=x.type, col=x.col, name=x["name"], date=M.dates[t0].strftime("%Y-%m-%d"), who=x.who,
                      pct=x.get("pct", np.nan), bk=p["bk"], mv=p["mv"], st=st,
-                     d0=ar[O] * 100, gap=p["ag0"] * 100, d1=cs(1, 1),
+                     d0=ar[O] * 100, gap=gap0 * 100, d1=cs(1, 1),
                      p5=cs(1, 5), p20=cs(1, 20), p60=cs(1, 60) if O + 60 < len(ar) and np.isfinite(ar[O + 60]) else np.nan,
                      pre10=cs(-10, -1), pre20=p["pre20"] * 100, raw0=p["raw"][O] * 100,
                      path=[None if not np.isfinite(v) else round(float(v) * 100, 4) for v in ar]))

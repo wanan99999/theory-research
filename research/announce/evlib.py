@@ -5,7 +5,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.join(HERE, "cache")
 BUCKETS = [("大盘股", 300, 1e9), ("中盘股", 100, 300), ("小盘股", 30, 100), ("微盘股", 0, 30)]
 BNAMES = [b[0] for b in BUCKETS]
-W = (-10, 60)          # 事件窗：反应日前 10 天 ~ 后 60 天
+W = (-10, 61)          # 事件窗：反应日前 10 天 ~ 后 61 天（创业板两天合并后仍有 60 天）
 
 
 def to_col(c):
