@@ -129,3 +129,43 @@ O["no_t1_in"] = {c: cmp(IN.loc[cx, c], IN.loc[bx, c]) for c in N}
 O["no_t1_pre"] = {c: cmp(R.loc[pd.DatetimeIndex(EM.cn_prev).difference(T1), c], R.loc[base.difference(pd.DatetimeIndex(EM.cn_prev)), c]) for c in N}
 json.dump(O, open(os.path.join(HERE, "results.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1, default=str)
 print("OV", O["t1_overlap"], "NOT1_IN", {c: (x["mean"], x["up"], x["b_up"], x["p"]) for c, x in O["no_t1_in"].items()}, "PRE", {c: (x["mean"], x["up"], x["b_up"], x["p"]) for c, x in O["no_t1_pre"].items()})
+
+# ---- 再下一日（议息后第二个 A 股交易日，T+2）
+pos = {d: R.index.get_loc(d) for d in R.index}
+E["cn2"] = E.cn.map(lambda d: R.index[pos[d] + 1] if pos[d] + 1 < len(R.index) else pd.NaT)
+E = E[E.cn2.notna()]
+EM2 = E[E.cn >= MAIN]; ER2 = E[E.cn < MAIN]
+DELIV = FUT
+O["d2"] = grp(EM2, MAIN, END, col="cn2"); O["d2_ref"] = grp(ER2, REF0, MAIN, col="cn2")
+O["d2_gap"] = grp(EM2, MAIN, END, GAP, col="cn2"); O["d2_in"] = grp(EM2, MAIN, END, IN, col="cn2")
+O["d2_act"] = {a: grp(EM2[EM2.act == a], MAIN, END, col="cn2") for a in ["加息", "降息", "不变"]}
+O["d2_spx"] = {k: grp(EM2[fn(EM2.spx)], MAIN, END, col="cn2") for k, fn in [("美股跌", lambda s: s < 0), ("美股涨", lambda s: s >= 0)]}
+O["d2_state"] = {s: grp(EM2[EM2.state == s], MAIN, END, col="cn2") for s in ["上行", "震荡", "下行"]}
+# 次日跌了 vs 次日涨了 → 再下一日
+O["d2_after"] = {k: grp(EM2[fn(EM2.sh000001)], MAIN, END, col="cn2") for k, fn in [("次日跌", lambda s: s < 0), ("次日涨", lambda s: s >= 0)]}
+c2 = pd.DatetimeIndex(EM2.cn2); b2 = ALL[ALL >= MAIN].difference(SHOCK)
+O["d2_n_deliv"] = int(len(c2.intersection(DELIV)))
+cx2 = c2.difference(DELIV).difference(T1); bx2 = b2.difference(c2).difference(DELIV).difference(T1)
+O["d2_nodeliv"] = {c: cmp(R.loc[cx2, c], R.loc[bx2, c]) for c in N}; O["d2_nodeliv"]["breadth"] = bst(cx2, bx2)
+O["d2_wd"] = pd.Series(c2.weekday).value_counts().to_dict()
+fri = b2[b2.weekday == 4].difference(c2)
+O["d2_vs_fri"] = {c: cmp(R.loc[c2[c2.weekday == 4], c], R.loc[fri, c]) for c in N}; O["d2_n_fri"] = int((c2.weekday == 4).sum())
+O["d2_year"] = {}
+for y in range(2015, 2027):
+    e = E[E.cn2.dt.year == y]
+    if len(e):
+        O["d2_year"][y] = {"n": int(len(e)), **{c: round(float(e.cn2.map(R[c]).mean()), 3) for c in N}, "up": round(float((e.cn2.map(R["sh000001"]) > 0).mean() * 100))}
+m2 = dict(zip(E.cn.astype(str).str[:10], E.cn2))
+for e in O["events"]:
+    d = m2.get(e["cn"])
+    e["cn2"] = None if d is None else str(d.date())
+    for c in N:
+        e[c + "_2"] = None if d is None or pd.isna(R[c].get(d)) else round(float(R[c][d]), 2)
+    e["ratio2"] = None if d is None or d not in br.index else round(float(br.ratio[d]), 1)
+    e["deliv2"] = d is not None and d in DELIV
+json.dump(O, open(os.path.join(HERE, "results.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1, default=str)
+pr("D2", O["d2"]); pr("D2_REF", O["d2_ref"]); pr("D2_GAP", O["d2_gap"]); pr("D2_IN", O["d2_in"])
+for k in ["d2_act", "d2_spx", "d2_state", "d2_after"]:
+    for a, v in O[k].items(): pr(k + ":" + a, v)
+print("DELIV", O["d2_n_deliv"], O["d2_wd"]); pr("NODELIV", O["d2_nodeliv"]); print("FRI", O["d2_n_fri"], {c: (x["mean"], x["up"], x["b_up"], x["p"]) for c, x in O["d2_vs_fri"].items()})
+print(O["d2_year"])
