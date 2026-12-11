@@ -1,3 +1,5 @@
 research/*/cache/
 __pycache__/
 *.pyc
+research/announce/raw/ggcg.pkl
+research/announce/raw/*.log
