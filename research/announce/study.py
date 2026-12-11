@@ -27,7 +27,8 @@ for i, x in ev.iterrows():
     ar = ar[:O + 61]                                    # 统一为反应日前 10 天 ~ 后 60 天
     d_prev = M.dates[t0 - 1]
     st = state.get(d_prev, np.nan)
-    cs = lambda a, b: float(np.nansum(ar[O + a:O + b + 1])) * 100 if np.isfinite(ar[O + a:O + b + 1]).any() else np.nan
+    end = len(M.dates) - 1 - t0 - (1 if two else 0)      # 反应日之后数据还有几天；窗口没走完的不算
+    cs = lambda a, b: float(np.nansum(ar[O + a:O + b + 1])) * 100 if b <= end and np.isfinite(ar[O + a:O + b + 1]).any() else np.nan
     rows.append(dict(i=i, type=x.type, col=x.col, name=x["name"], date=M.dates[t0].strftime("%Y-%m-%d"), who=x.who,
                      pct=x.get("pct", np.nan), bk=p["bk"], mv=p["mv"], st=st,
                      d0=ar[O] * 100, gap=gap0 * 100, d1=cs(1, 1),

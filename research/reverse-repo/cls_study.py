@@ -86,6 +86,7 @@ P3 = "2026-09-01"
 E["period"] = np.select([E.day < "2025-06-01", E.day < P3], ["2024-10~2025-05", "2025-06~2026-08"], "2026-09 至今")
 px["period"] = np.select([px.date < "2025-06-01", px.date < P3], ["2024-10~2025-05", "2025-06~2026-08"], "2026-09 至今")
 px = px[px.date >= "2024-10-08"]
+pb = px[~px.date.isin(set(E.day))]                   # 对照：去掉所有盘后逆回购公告的反应日
 
 
 def boot_p(x, b, stat):
@@ -122,7 +123,7 @@ for name, sub in [("main", main), ("all", allA)]:
         R["period"][name][per] = {}
         for c in IDX:
             s = sub[(sub.code == c) & ((sub.period == per) if per != "全部" else True)]
-            b = px[(px.code == c) & ((px.period == per) if per != "全部" else True)]
+            b = pb[(pb.code == c) & ((pb.period == per) if per != "全部" else True)]
             R["period"][name][per][c] = summ(s.ret, b.ret)
 
 # 2) 行情状态（反应日前一天的状态）：事件 vs 同状态普通日子
@@ -131,7 +132,7 @@ for c in IDX:
     R["state"][c] = {}
     for st in ["上行", "震荡", "下行"]:
         s = main[(main.code == c) & (main.state == st)]
-        b = px[(px.code == c) & (px.prev_state == st)]
+        b = pb[(pb.code == c) & (pb.prev_state == st)]
         R["state"][c][st] = summ(s.ret, b.ret)
 # 近期事件所处状态
 R["state_recent"] = main[main.day >= P3].pivot_table(index="day", columns="code", values="state", aggfunc="first").reset_index().assign(day=lambda d: d.day.dt.strftime("%Y-%m-%d")).to_dict("records")
@@ -142,30 +143,30 @@ R["state_mix"] = {c: px[px.code == c].groupby("period").prev_state.value_counts(
 R["pre5"] = {}
 for c in IDX:
     R["pre5"][c] = {}
-    for lab, cond, bcond in [("事前5日下跌", main.r5 < 0, px.prev_r5 < 0), ("事前5日上涨", main.r5 >= 0, px.prev_r5 >= 0)]:
-        R["pre5"][c][lab] = summ(main[(main.code == c) & cond].ret, px[(px.code == c) & bcond].ret)
+    for lab, cond, bcond in [("事前5日下跌", main.r5 < 0, pb.prev_r5 < 0), ("事前5日上涨", main.r5 >= 0, pb.prev_r5 >= 0)]:
+        R["pre5"][c][lab] = summ(main[(main.code == c) & cond].ret, pb[(pb.code == c) & bcond].ret)
 
 # 4) 波动率高低（20 日波动 前一半/后一半，按该指数 2024-10 以来中位数）
 R["vol"] = {}
 for c in IDX:
     med = px[px.code == c].prev_vol20.median()
-    R["vol"][c] = {lab: summ(main[(main.code == c) & cond].ret, px[(px.code == c) & bcond].ret)
-                   for lab, cond, bcond in [("高波动", main.vol20 > med, px.prev_vol20 > med), ("低波动", main.vol20 <= med, px.prev_vol20 <= med)]}
+    R["vol"][c] = {lab: summ(main[(main.code == c) & cond].ret, pb[(pb.code == c) & bcond].ret)
+                   for lab, cond, bcond in [("高波动", main.vol20 > med, pb.prev_vol20 > med), ("低波动", main.vol20 <= med, pb.prev_vol20 <= med)]}
 
 # 5) 买断式 加量/缩量续做
 R["net"] = {}
 for c in IDX:
     s = main[(main.code == c) & main.net.notna()]
-    b = px[px.code == c]
+    b = pb[pb.code == c]
     R["net"][c] = {"加量（净投放>0）": summ(s[s.net > 0].ret, b.ret), "缩量或等量（净投放≤0）": summ(s[s.net <= 0].ret, b.ret)}
 
 # 6) 金额、期限
-R["amt"] = {c: {"≥1万亿": summ(main[(main.code == c) & (main.amt >= 10000)].ret, px[px.code == c].ret),
-                "<1万亿": summ(main[(main.code == c) & (main.amt < 10000)].ret, px[px.code == c].ret)} for c in IDX}
-R["tenor"] = {c: {"3个月": summ(main[(main.code == c) & main["head"].str.contains("3个月")].ret, px[px.code == c].ret),
-                  "6个月": summ(main[(main.code == c) & main["head"].str.contains("6个月")].ret, px[px.code == c].ret)} for c in IDX}
-R["weekday"] = {c: {"周一反应（周五公告）": summ(main[(main.code == c) & (main.day.dt.weekday == 0)].ret, px[(px.code == c) & (px.date.dt.weekday == 0)].ret),
-                    "周二至周五": summ(main[(main.code == c) & (main.day.dt.weekday > 0)].ret, px[(px.code == c) & (px.date.dt.weekday > 0)].ret)} for c in IDX}
+R["amt"] = {c: {"≥1万亿": summ(main[(main.code == c) & (main.amt >= 10000)].ret, pb[pb.code == c].ret),
+                "<1万亿": summ(main[(main.code == c) & (main.amt < 10000)].ret, pb[pb.code == c].ret)} for c in IDX}
+R["tenor"] = {c: {"3个月": summ(main[(main.code == c) & main["head"].str.contains("3个月")].ret, pb[pb.code == c].ret),
+                  "6个月": summ(main[(main.code == c) & main["head"].str.contains("6个月")].ret, pb[pb.code == c].ret)} for c in IDX}
+R["weekday"] = {c: {"周一反应（周五公告）": summ(main[(main.code == c) & (main.day.dt.weekday == 0)].ret, pb[(pb.code == c) & (pb.date.dt.weekday == 0)].ret),
+                    "周二至周五": summ(main[(main.code == c) & (main.day.dt.weekday > 0)].ret, pb[(pb.code == c) & (pb.date.dt.weekday > 0)].ret)} for c in IDX}
 
 # 7) 近期：公告日 vs 非公告日（2026-09 起）
 rec = px[px.date >= P3]

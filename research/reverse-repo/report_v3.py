@@ -1,5 +1,5 @@
 # 第3版报告：按《研究报告操作手册》重写。读 cls_results.json → reports/reverse-repo.html
-# 旧版：reports/reverse-repo-v2.html（第2版）、reverse-repo-v1.html（第1版）
+# 旧版：reports/reverse-repo-v3.html（第3版，对照含公告日）、reverse-repo-v2.html（第2版）、reverse-repo-v1.html（第1版）
 import json, os, html
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -99,7 +99,8 @@ body = f"""
 <div class="panel"><dl class="method">
 <dt>样本</dt><dd>财联社电报中央行发布的逆回购公告，2024-10 至 {C['asof']}，共 {N} 次（排除日常 7 天期操作和海外央行消息）。公告都在收盘后发布，看下一个交易日的反应。</dd>
 <dt>观察指标</dt><dd>上证50、沪深300、沪指、创业板指、科创综指的次日收盘涨跌；大跌 = 跌超 1%。</dd>
-<dt>对照基准</dt><dd>同一时期（或同一行情状态）里没有公告的交易日。</dd>
+<dt>对照基准</dt><dd>同一时期（或同一行情状态）里没有公告的交易日（所有盘后逆回购公告的反应日都不算进对照）。</dd>
+<dt>净投放</dt><dd>买断式逆回购：当月新做金额 − 同期限当月到期金额。月度结果公告没有具体操作日，按当月 15 日计算到期月份；数据开始前做的操作到期量按 0 计。</dd>
 <dt>行情状态</dt><dd>按公告前一天判断：上行 = 收盘在 60 日均线上方且均线比 20 天前高；下行 = 收盘在 60 日均线下方且均线比 20 天前低；其余为震荡。</dd>
 <dt>显著性</dt><dd>自助抽样 4000 次：从基准日子里随机抽同样天数，看抽到同等或更差结果的概率（p 值），p&lt;0.1 视为较可信。</dd>
 </dl></div>
@@ -241,7 +242,7 @@ page = f"""<!doctype html>
 <main class="wrap"><nav class="crumb"><a class="back" href="../index.html#index" data-back>返回</a></nav>{body}</main>
 <div class="tip" id="tip"></div>
 <script>document.querySelectorAll("[data-back]").forEach(function (a) {{ a.addEventListener("click", function (e) {{ try {{ if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) {{ e.preventDefault(); history.back(); }} }} catch (err) {{}} }}); }});</script>
-<footer class="foot"><div class="wrap-f">数据截至 {C['asof']} · 仅供研究参考，不构成投资建议 · 历史版本：<a href="reverse-repo-v2.html">第2版</a> · <a href="reverse-repo-v1.html">第1版</a></div></footer>
+<footer class="foot"><div class="wrap-f">数据截至 {C['asof']} · 仅供研究参考，不构成投资建议 · 历史版本：<a href="reverse-repo-v3.html">第3版（对照含公告日）</a> · <a href="reverse-repo-v2.html">第2版</a> · <a href="reverse-repo-v1.html">第1版</a></div></footer>
 <script>{js}</script>
 </body></html>"""
 open(os.path.join(ROOT, "reports", "reverse-repo.html"), "w", encoding="utf-8").write(page)

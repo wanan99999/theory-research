@@ -101,11 +101,12 @@ def spec():
         key=f"<b>持币过节只出现在短假前。</b>短假节前最后一天创业板指上涨概率 {scy['up']:.0f}%（p = {scy['p']:.3f}）、上证 {ssh['up']:.0f}%（p = {ssh['p']:.3f}），科创综指 {S['pre']['idx']['sh000680']['up']:.0f}%（p = {S['pre']['idx']['sh000680']['p']:.3f}）不明显，上涨家数占比 {sp['breadth']['ev']['ratio']:.0f}%。长假节前不弱：上证平均 {f(L['pre']['idx']['sh000001']['mean'])}、创业板指 {f(L['pre']['idx']['sz399006']['mean'])}，都不显著。",
         src=f"数据：2023-01 至 {asof}，短假 {n_s} 次、长假 {int(L_.long.sum())} 次。{SRC}")
 
+    X = R["post_x0407"]
     s3 = dict(id="q3", blocks=[("table", idx_table(Q, "节后")), ("table", idx_table(L["post"], "长假节后")),
                                ("table", table(["", "天数", "平均上涨家数", "平均下跌家数", "上涨家数占比", "跌多于涨的天数", "个股涨跌中位数"],
-                                               [br_row("平时", Q["breadth"]["base"]), br_row("全部节后第一天", Q["breadth"]["ev"]), br_row("长假节后第一天", L["post"]["breadth"]["ev"]), br_row("短假节后第一天", S["post"]["breadth"]["ev"])],
+                                               [br_row("平时", Q["breadth"]["base"]), br_row("全部节后第一天", Q["breadth"]["ev"]), br_row("全部节后第一天（不含 2025 清明节后）", X["breadth"]["ev"]), br_row("长假节后第一天", L["post"]["breadth"]["ev"]), br_row("短假节后第一天", S["post"]["breadth"]["ev"])],
                                                right=(1, 2, 3, 4, 5, 6)))],
-              key=f"<b>节后第一天没有红包行情。</b>全部节后第一天上证上涨概率 {Q['idx']['sh000001']['up']:.0f}%（平时 {Q['idx']['sh000001']['b_up']:.0f}%），但平均 {f(Q['idx']['sh000001']['mean'])}，创业板指平均 {f(Q['idx']['sz399006']['mean'])}；长假节后上涨家数占比 {L['post']['breadth']['ev']['ratio']:.0f}%（p = {L['post']['breadth']['p']:.2f}），也不显著。短假节后和平时一样。",
+              key=f"<b>节后第一天没有红包行情。</b>全部节后第一天上证上涨概率 {Q['idx']['sh000001']['up']:.0f}%（平时 {Q['idx']['sh000001']['b_up']:.0f}%），但平均 {f(Q['idx']['sh000001']['mean'])}，创业板指平均 {f(Q['idx']['sz399006']['mean'])}；长假节后上涨家数占比 {L['post']['breadth']['ev']['ratio']:.0f}%（p = {L['post']['breadth']['p']:.2f}），也不显著。短假节后和平时一样。去掉 2025 年清明节后第一天（关税冲击，上证 -7.34%）：上证平均 {f(X['idx']['sh000001']['mean'])}、上涨概率 {X['idx']['sh000001']['up']:.0f}%（p = {X['idx']['sh000001']['p']:.2f}），创业板指平均 {f(X['idx']['sz399006']['mean'])}，结论不变。",
               src=f"数据：2023-01 至 {asof}，{Q['idx']['sh000001']['n']} 个节后第一天。{SRC}")
 
     OFF = ["-5", "-4", "-3", "-2", "-1", "1", "2", "3", "4", "5"]
@@ -149,4 +150,4 @@ def spec():
                "<mark>「红包行情」不成立</mark>：节后第一天和平时差不多。",
                "影响只在节前<mark>最后一天</mark>，节前一周、节后一周整体没有规律。"],
         core=core, kpis=kpis, kpi_src=f"数据：2023-01 至 {asof}；平时 = 同期其余交易日。{SRC}",
-        qs=qs, method=method, steps=[s1, s2, s3, s4, s5, s6], history=[("第1版（含 2024 年国庆）", "holiday-effect-old1.html")])
+        qs=qs, method=method, steps=[s1, s2, s3, s4, s5, s6], history=[("第2版（平时含节前节后日）", "holiday-effect-old2.html"), ("第1版（含 2024 年国庆）", "holiday-effect-old1.html")])

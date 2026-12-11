@@ -131,4 +131,4 @@ def spec():
                "月末最后一天也<mark>略偏强</mark>，涨的股票比平时多。",
                "强势只在月末<mark>最后一天</mark>和月初<mark>第一天</mark>，月初第二天起回到平时。"],
         core=core, kpis=kpis, kpi_src=f"数据：2023-01 至 {asof}（最后一项为 2015~2022 年）；平时 = 同期其余交易日。{SRC}",
-        qs=qs, method=method, steps=[s1, s2, s3, s4, s5, s6], history=[("第1版（含 2024 年 9·24 行情）", "month-end-old1.html")])
+        qs=qs, method=method, steps=[s1, s2, s3, s4, s5, s6], history=[("第2版（窗口图平时含月末月初）", "month-end-old2.html"), ("第1版（含 2024 年 9·24 行情）", "month-end-old1.html")])

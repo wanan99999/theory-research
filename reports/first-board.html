@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>首板回调、热点龙头轮动能稳定赚钱吗？ · 理论研究</title><meta name="description" content="不能，算上滑点后基本不赚钱">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&family=Noto+Sans+SC:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap"><link rel="stylesheet" href="../assets/site.css?v=202612102143"><script>if(top!==self)document.documentElement.className+=" in-app"</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&family=Noto+Sans+SC:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap"><link rel="stylesheet" href="../assets/site.css?v=202612102234"><script>if(top!==self)document.documentElement.className+=" in-app"</script>
 </head><body>
 <header class="top"><div class="bar"><a class="hub" href="https://wanan99999.github.io/strategy-hub/" title="返回策略汇总">← 策略汇总</a><a class="brand" href="../index.html">理论研究</a>
 <nav><a href="../index.html#index">指数与大盘</a><a href="../index.html#stock">个股规律</a><a href="../index.html#sector">行业与板块</a></nav></div></header>
@@ -29,7 +29,7 @@
 </section>
 
 <section><div class="sec-head"><div class="no">04</div><h2>研究方法</h2></div>
-<div class="panel"><dl class="method"><dt>样本</dt><dd>沪深 A 股 5223 只（不复权），2021-11 起，主结论看 2023 起；用当前股票名单，有轻微幸存者偏差。</dd><dt>首板</dt><dd>收盘涨停、非一字板、前 10 日无涨停、上市 ≥60 天、非 ST 和北交所；第 1 天看回调，第 2 天开盘买（开盘涨停买不到），收盘涨停继续拿，否则次日收盘卖。</dd><dt>热点行业</dt><dd>申万二级行业内 250 日新高家数 + 涨停家数（5 日累计）为热度；连续 2 天前 5 且升温买入，掉出前 10 卖出，同时拿 3 个行业。</dd><dt>热点概念</dt><dd>Wind 概念板块（2026-07 快照）；概念 20 日涨幅与新高 + 涨停占比各占一半打分；全市场 250 日新高 10 日均值 ≥60 才开仓。</dd><dt>成本</dt><dd>佣金双边 0.025%、印花税 0.05%（2023-08-28 前 0.1%）；轮动另计单边滑点 0.1%。</dd></dl></div>
+<div class="panel"><dl class="method"><dt>局限</dt><dd>① 用 2026-11 的股票名单，期间退市的股票不在样本里（幸存者偏差，退市股多为差股票，结果可能偏乐观）；② 热点概念用 2026-07 的成分快照回看过去，概念里的股票是事后才知道的，热点策略结果偏乐观；③ 日线不复权，除权日的涨跌和新高判断有少量误差。</dd><dt>样本</dt><dd>沪深 A 股 5223 只（不复权），2021-11 起，主结论看 2023 起。</dd><dt>首板</dt><dd>收盘涨停、非一字板、前 10 日无涨停、上市 ≥60 天、非 ST 和北交所；第 1 天看回调，第 2 天开盘买（开盘涨停买不到），收盘涨停继续拿，否则次日收盘卖。</dd><dt>热点行业</dt><dd>申万二级行业内 250 日新高家数 + 涨停家数（5 日累计）为热度；连续 2 天前 5 且升温买入，掉出前 10 卖出，同时拿 3 个行业。</dd><dt>热点概念</dt><dd>Wind 概念板块（2026-07 快照）；概念 20 日涨幅与新高 + 涨停占比各占一半打分；全市场 250 日新高 10 日均值 ≥60 才开仓。</dd><dt>成本</dt><dd>佣金双边 0.025%、印花税 0.05%（2023-08-28 前 0.1%）；轮动另计单边滑点 0.1%。</dd></dl></div>
 </section>
 
 <section><div class="sec-head"><div class="no">05</div><h2>研究过程</h2></div>
@@ -40,5 +40,5 @@ document.querySelectorAll("[data-back]").forEach(function (a) { a.addEventListen
   try { if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) { e.preventDefault(); history.back(); } } catch (err) {}
 }); });
 </script>
-<footer class="foot"><div class="wrap-f">理论研究 · 用数据检验市场说法 · 仅供研究参考，不构成投资建议 · 历史版本：<a href="first-board-v1.html">第1版（摘要页）</a></div></footer><script>window.CHARTS={"q3": {"type": "bar", "title": "热点行业轮动：两段上涨行情里的收益", "unit": "ret", "d": 1, "cats": ["2025-04 ~ 11", "2026-03 ~ 06"], "series": [{"name": "行业指数", "values": [-2.2, 27.8]}, {"name": "行业龙头", "values": [16.5, 4.2]}, {"name": "沪深300", "color": "#8B8F96", "values": [19.0, 6.0]}, {"name": "中证1000", "color": "#B9BEC6", "values": [18.5, null]}]}, "q4": {"type": "bar", "title": "热点概念轮动（完整流程）2026 年逐月收益", "unit": "ret", "d": 1, "labels": true, "cats": ["1 月", "2 月", "3 月", "4 月", "5 月", "6 月", "7 月"], "series": [{"name": "月收益", "values": [-0.5, 3.0, -16.0, 21.5, 19.3, 8.4, -14.2], "colors": ["var(--down)", "var(--up)", "var(--down)", "var(--up)", "var(--up)", "var(--up)", "var(--down)"]}]}}</script><script src="../assets/report.js?v=202612102143"></script>
+<footer class="foot"><div class="wrap-f">理论研究 · 用数据检验市场说法 · 仅供研究参考，不构成投资建议 · 历史版本：<a href="first-board-old1.html">第2版（局限未集中列出）</a> · <a href="first-board-v1.html">第1版（摘要页）</a></div></footer><script>window.CHARTS={"q3": {"type": "bar", "title": "热点行业轮动：两段上涨行情里的收益", "unit": "ret", "d": 1, "cats": ["2025-04 ~ 11", "2026-03 ~ 06"], "series": [{"name": "行业指数", "values": [-2.2, 27.8]}, {"name": "行业龙头", "values": [16.5, 4.2]}, {"name": "沪深300", "color": "#8B8F96", "values": [19.0, 6.0]}, {"name": "中证1000", "color": "#B9BEC6", "values": [18.5, null]}]}, "q4": {"type": "bar", "title": "热点概念轮动（完整流程）2026 年逐月收益", "unit": "ret", "d": 1, "labels": true, "cats": ["1 月", "2 月", "3 月", "4 月", "5 月", "6 月", "7 月"], "series": [{"name": "月收益", "values": [-0.5, 3.0, -16.0, 21.5, 19.3, 8.4, -14.2], "colors": ["var(--down)", "var(--up)", "var(--down)", "var(--up)", "var(--up)", "var(--up)", "var(--down)"]}]}}</script><script src="../assets/report.js?v=202612102234"></script>
 </body></html>

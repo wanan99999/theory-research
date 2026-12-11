@@ -104,10 +104,20 @@ for k in ["p5", "p20", "p60"]:
     F[k] = J[k].values          # 与主报告同口径
 F["d0"] = J.d0.values
 F["react"] = pd.cut(F.d0, [-1e9, -3, 0, 1e9], labels=["当天跌超 3%", "当天跌 0~3%", "当天不跌反涨"]).astype(str)
-# 之后是否真的减持：180 天内有减持结果公告
-rs = ev[ev.type == "减持结果"].groupby("col").date.apply(lambda s: np.sort(s.values))
-F["sold"] = [bool(len(x := rs.get(c, np.array([], dtype="datetime64[ns]")))) and bool(((x > np.datetime64(pd.Timestamp(d))) & (x <= np.datetime64(pd.Timestamp(d) + pd.Timedelta(days=180)))).any())
-             for c, d in zip(F.col, F.date)]
+# 之后是否真的减持：公告后 180 天内同一只股票有股东开始减持（东财股东增减持明细的「变动开始日」）；
+# 公告里没有股东名字，只能按股票匹配。离数据截止不满 180 天的公告还看不全，不参与这项比较（记为空）
+gz = pd.read_pickle(os.path.join(os.path.dirname(E.CACHE), "raw", "ggcg.pkl"))
+gz = gz[gz["持股变动信息-增减"] == "减持"]
+gz = pd.DataFrame({"code": gz["代码"].astype(str).str.zfill(6), "st": pd.to_datetime(gz["变动开始日"], errors="coerce")}).dropna()
+rs = gz.groupby("code").st.apply(lambda s: np.sort(s.values))
+LASTD = pd.Timestamp(M.dates[-1])
+def _sold(c, d):
+    d = pd.Timestamp(d)
+    if d + pd.Timedelta(days=180) > LASTD:
+        return np.nan
+    x = rs.get(c[-6:], np.array([], dtype="datetime64[ns]"))
+    return float(((x > np.datetime64(d)) & (x <= np.datetime64(d + pd.Timedelta(days=180)))).any())
+F["sold"] = [_sold(c, d) for c, d in zip(F.col, F.date)]
 # 公告后 60 天最大超额涨幅（拉升没有）
 O = -E.W[0]
 F["max60"] = [np.nanmax(np.nancumsum(np.nan_to_num(A[t + 1:t + 61, j]))) if t + 1 < T else np.nan for t, j in zip(J.t, J.j)]

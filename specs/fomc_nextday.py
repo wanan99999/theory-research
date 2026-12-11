@@ -122,7 +122,7 @@ def spec():
                [{"上涨概率": f"{pr_['sh000001']['b_up']:.0f}%"}] + [{"上涨概率": f"{af[k]['b_up']:.0f}%"} for k in ["1", "2", "3", "5"]]])),
         ("table", table(HEAD, [irow("公布前一天", R["pre"]), irow("公布前一天（2015~2022 参考）", R["pre_ref"])], right=tuple(range(1, 10)), hot=ihot([R["pre"], R["pre_ref"]])))],
         key=f"<b>会前偏涨、会后偏跌。</b>公布前一天上证平均 {f(pre['mean'])}、上涨概率 {pre['up']:.0f}%（平时 {pre['b_up']:.0f}%，p = {pre['p']:.3f}）；次日起 3 天累计 {f(af['3']['mean'])}（p = {af['3']['p']:.2f}），5 天累计 {f(af['5']['mean'])}，回到平常。2015~2022 年公布前一天没有偏涨。",
-        src=f"数据：2023-01 至 {asof}；累计涨跌从公布前一天收盘算起；公布前一天 = 美国公布当天（北京时间白天），A 股收盘时结果还未公布。{SRC}")
+        src=f"数据：2023-01 至 {asof}；累计涨跌从公布前一天收盘算起；平时 = 同样天数、窗口里不含议息次日的其余交易日；公布前一天 = 美国公布当天（北京时间白天），A 股收盘时结果还未公布。{SRC}")
 
 
     SL = {"上行": "上涨行情", "震荡": "震荡行情", "下行": "下跌行情"}
@@ -204,4 +204,4 @@ def spec():
                "<mark>公布前一天上证反而偏涨</mark>；再下一个交易日<mark>不再偏弱、但波动变大</mark>，只有在上涨行情里继续偏弱。",
                "2015~2022 年方向相同但不显著，那时次日主要<mark>跟着美股当晚涨跌走</mark>。"],
         core=core, kpis=kpis, kpi_src=f"数据：2023-01 至 {asof} 共 {R['n_main']} 次议息（不含 2024-09-24 至 10-14）；平时 = 其余交易日。{SRC}",
-        qs=qs, method=method, steps=[s1, s2, s3, s4, s7b, s5, s6, s7], history=[("第1版（只含议息次日）", "fomc-nextday-old1.html")])
+        qs=qs, method=method, steps=[s1, s2, s3, s4, s7b, s5, s6, s7], history=[("第2版（之后几天的对照含议息日）", "fomc-nextday-old2.html"), ("第1版（只含议息次日）", "fomc-nextday-old1.html")])

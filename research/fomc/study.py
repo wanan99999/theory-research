@@ -112,7 +112,8 @@ O["after"] = {}
 for k in [1, 2, 3, 5]:
     pos = [R.index.get_loc(d) for d in cn]
     cum = pd.Series([(CL["sh000001"].iloc[p + k - 1] / CL["sh000001"].iloc[p - 1] - 1) * 100 for p in pos if p + k - 1 < len(CL)])
-    allp = [R.index.get_loc(d) for d in base if R.index.get_loc(d) + k - 1 < len(CL)]
+    evp = set(pos)                                     # 对照：k 日窗口里不含任何议息次日
+    allp = [p for p in (R.index.get_loc(d) for d in base) if p + k - 1 < len(CL) and not any(q in evp for q in range(p, p + k))]
     b = pd.Series([(CL["sh000001"].iloc[p + k - 1] / CL["sh000001"].iloc[p - 1] - 1) * 100 for p in allp])
     O["after"][k] = {"mean": round(cum.mean(), 3), "up": round((cum > 0).mean() * 100, 1), "b_mean": round(b.mean(), 3), "b_up": round((b > 0).mean() * 100, 1),
                      "p": round(float(stats.mannwhitneyu(cum, b).pvalue), 3), "n": int(len(cum))}

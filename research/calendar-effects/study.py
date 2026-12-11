@@ -107,6 +107,8 @@ out = {"asof": ASOF, "list": [], "pre": {}, "post": {}, "window": {}, "by": {}, 
 for per, lo, hi in PERIODS:
     out["pre"][per] = block(pre, lo, hi, hol_excl)
     out["post"][per] = block(post, lo, hi, hol_excl)
+# 稳健性：去掉 2025 年清明节后第一天（2025-04-07 关税冲击，上证 -7.34%）
+out["post_x0407"] = block(post.difference(pd.DatetimeIndex(["2025-04-07"])), MAIN, pd.Timestamp("2099-01-01"), hol_excl)
 # 前后 5 天（节前 -5..-1，节后 +1..+5）
 hm = H[H.pre >= MAIN]
 for off in list(range(-5, 0)) + list(range(1, 6)):
@@ -118,7 +120,7 @@ for off in list(range(-5, 0)) + list(range(1, 6)):
     dd = pd.DatetimeIndex(dd)
     out["window"][off] = {**{c: round(R.loc[dd, c].mean(), 3) for c in N}, **{c + "_up": round((R.loc[dd, c] > 0).mean() * 100, 1) for c in N},
                           "ratio": round(br.reindex(dd)["ratio"].mean(), 1), "n": len(dd)}
-mb = days[days >= MAIN].difference(SHOCK)
+mb = days[days >= MAIN].difference(hol_excl)        # 平时：不含节前最后一天、节后第一天和 9·24 行情
 out["base_day"] = {**{c: round(R.loc[mb, c].mean(), 3) for c in N}, **{c + "_up": round((R.loc[mb, c] > 0).mean() * 100, 1) for c in N},
                    "ratio": round(br.reindex(mb)["ratio"].mean(), 1)}
 # 节前 5 天累计、节后 5 天累计 vs 任意 5 天
@@ -176,7 +178,9 @@ for off in list(range(-5, 0)) + list(range(1, 6)):
     dd = pd.DatetimeIndex(dd)
     M["window"][off] = {**{c: round(R.loc[dd, c].mean(), 3) for c in N}, **{c + "_up": round((R.loc[dd, c] > 0).mean() * 100, 1) for c in N},
                         "ratio": round(br.reindex(dd)["ratio"].mean(), 1), "n": len(dd)}
-M["base_day"] = out["base_day"]
+mbm = days[days >= MAIN].difference(mex)            # 平时：不含月末最后一天、月初第一天和 9·24 行情
+M["base_day"] = {**{c: round(R.loc[mbm, c].mean(), 3) for c in N}, **{c + "_up": round((R.loc[mbm, c] > 0).mean() * 100, 1) for c in N},
+                 "ratio": round(br.reindex(mbm)["ratio"].mean(), 1)}
 for lab, anc, a, b in [("月末5天", lm, -4, 0), ("月初5天", lm, 1, 5)]:
     cc = cum(anc, a, b)
     M["cum"][lab] = {c: {"n": len(cc[c]), "mean": round(np.mean(cc[c]), 2), "up": round(np.mean(np.array(cc[c]) > 0) * 100),
