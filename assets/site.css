@@ -81,12 +81,12 @@ td.hot { background: var(--bad-bg) } td.cool { background: var(--good-bg) }
 .intro { display: grid; gap: 12px }
 .lede { font-size: 16.5px; color: var(--ink-2); margin: 0; max-width: 46em }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px }
-.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 16px 18px; display: grid; gap: 8px; align-content: start; color: var(--ink) }
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; color: var(--ink); min-width: 0 }
 .card:hover { border-color: var(--accent); text-decoration: none }
-.card .tags { display: flex; flex-wrap: wrap; gap: 6px } .card .tags span { font-size: 12px; background: var(--chip); color: var(--ink-2); padding: 1px 8px; border-radius: 999px }
+.card .tags { display: flex; flex-wrap: nowrap; gap: 6px; overflow: hidden; min-width: 0 } .card .tags span { flex: none; white-space: nowrap } .card .tags .more { background: none; padding: 1px 2px; color: var(--ink-3) } .card .tags span { font-size: 12px; background: var(--chip); color: var(--ink-2); padding: 1px 8px; border-radius: 999px }
 .card h3 { font-family: var(--f-display); font-size: 18px; line-height: 1.4 }
 .card .concl { font-size: 14px; color: var(--ink-2); margin: 0 }
-.card .ft { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--ink-3); flex-wrap: wrap }
+.card .ft { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 12.5px; color: var(--ink-3); flex-wrap: nowrap; margin-top: auto; padding-top: 4px; white-space: nowrap }
 .card .ft .links { display: flex; gap: 10px }
 .group-h { display: flex; align-items: baseline; gap: 10px } .group-h small { color: var(--ink-3); font-size: 13px }
 @media (max-width: 560px) { .wrap { gap: 32px; padding-top: 20px } .hero { padding: 20px 16px; border-radius: 10px } .hero .answer { font-size: 16px } .panel { padding: 12px } .cards { grid-template-columns: minmax(0, 1fr) } }
@@ -130,3 +130,5 @@ svg.ch{min-width:620px;width:100%;height:auto}
 .hero.rp .concl-list mark{color:var(--ink);font-weight:700;padding:0 2px;border-radius:0;
   background:linear-gradient(transparent 60%,rgba(250,178,25,.42) 60%)}
 @media (max-width:560px){.hero.rp{padding:22px 18px 18px}.hero.rp .concl-list{font-size:15.5px}}
+/* 同一行卡片：标签、标题、结论、底栏各占一条共享行，结论起点对齐，标题不截断 */
+@supports (grid-template-rows: subgrid) { .cards .card { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 8px } .cards .card .ft { align-self: end } }

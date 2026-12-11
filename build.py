@@ -137,7 +137,10 @@ def main():
     body = f"""<header class="intro"><h1>理论研究</h1>
 <p class="lede">把市场上常听到的说法——「央行放水后要跌」「大跌后会反弹」「金叉买入」「越跌越买」——用 A 股历史数据逐一检验。主结论看 2023 年以来，更早的数据只作参考。</p>
 <div class="legend"><span class="num">{len(STUDIES)} 项研究</span>{''.join(f'<span><span class="pill {PILL[v]}">{v}</span> {n}</span>' for v, n in cnt.items() if n)}<span>最近更新 <span class="num">{latest}</span></span></div></header>
-{groups}"""
+{groups}
+<script>/* 卡片标签只占一行：放不下的从后往前隐藏，末尾补省略号 */
+function fitTags(){{document.querySelectorAll('.card .tags').forEach(function(t){{var m=t.querySelector('.more');if(m)m.remove();var c=[].slice.call(t.children);c.forEach(function(x){{x.style.display=''}});if(t.scrollWidth<=t.clientWidth)return;m=document.createElement('span');m.className='more';m.textContent='…';t.appendChild(m);for(var i=c.length-1;i>0&&t.scrollWidth>t.clientWidth;i--)c[i].style.display='none';}});}}
+fitTags();addEventListener('resize',fitTags);if(document.fonts)document.fonts.ready.then(fitTags);</script>"""
     open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8").write(page("理论研究", body, 0, "用 A 股历史数据检验常见市场说法"))
     json.dump({"updated": latest, "items": sorted(meta, key=lambda s: s["date"], reverse=True)},
               open(os.path.join(ROOT, "studies.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
