@@ -130,7 +130,7 @@ def main():
                     {"url": st.get("report") or f"reports/{st['slug']}.html"})
     groups = ""
     for c, name in CATS:
-        items = sorted([s for s in STUDIES if s["cat"] == c], key=lambda s: s["date"], reverse=True)
+        items = sorted(sorted([s for s in STUDIES if s["cat"] == c], key=lambda s: s["date"], reverse=True), key=lambda s: s.get("order", 999))  # 有 order 的按指定顺序，其余按日期
         groups += f'<section id="{c}"><div class="group-h"><h2>{name}</h2><small>{len(items)} 项</small></div><div class="cards">{"".join(card(s) for s in items)}</div></section>'
     latest = max(s["date"] for s in STUDIES)
     cnt = {v: sum(1 for s in STUDIES if s["verdict"] == v) for v in PILL}
