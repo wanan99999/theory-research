@@ -50,7 +50,9 @@ def stat(D, base=None):
     if len(D) == 0:
         return None
     o = {"n": int(len(D)), "share": None, "gap": round(D.gap.mean(), 3), "intra": round(D.intra.mean(), 3), "intra_med": round(D.intra.median(), 3),
-         "intra_up": round((D.intra > 0).mean() * 100, 1), "ret": round(D.ret.mean(), 3), "up": round((D.ret > 0).mean() * 100, 1),
+         "intra_up": round((D.intra > 0).mean() * 100, 1), "intra_dn": round((D.intra < 0).mean() * 100, 1),
+         "big_up": round((D.intra >= 0.5).mean() * 100, 1), "big_dn": round((D.intra <= -0.5).mean() * 100, 1),
+         "q25": round(D.intra.quantile(0.25), 3), "q75": round(D.intra.quantile(0.75), 3), "ret": round(D.ret.mean(), 3), "up": round((D.ret > 0).mean() * 100, 1),
          "hi": round(D.hi.mean(), 3), "lo": round(D.lo.mean(), 3), "back": pct(D.back), "fillgap": pct(D.fillgap),
          "fill5": pct(D.fill5), "fill20": pct(D.fill20), "nxt": round(D.nxt.mean(), 3), "nxt_up": round((D.nxt.dropna() > 0).mean() * 100, 1)}
     o["flip"] = round(((D.gap > 0) & (D.ret < 0)).sum() / max((D.gap > 0).sum(), 1) * 100, 1) if (D.gap > 0).any() else None   # 高开翻绿
